@@ -78,22 +78,23 @@ for(let i=1;i<=5;i++){
  b.onclick=()=>choose(String(i));answers.append(b)
 }
 const blankKey=["인구과잉", "자유방임주의", "사회복지제도", "공동체주의", "사회적 소수자", "사회적 자본", "이성", "공간적", "사회 구조", "감정"]
+const keys={1:blankKey,3:['분당','소보로','문어','인도','최저임금','스페이스바','USB','반포동','소송','유해진'],4:['아르헨티나','남아프리카 공화국','인도','북한','방글라데시','네팔','몽골','싱가포르','브라질','카타르']}
 const reveal=document.querySelector('#reveal')
 reveal.onclick=()=>{
- if(t!==1||stage.hidden||scoreBox.open)return
+ if(!keys[t]||stage.hidden||scoreBox.open)return
  document.querySelector('#mark').textContent=''
- document.querySelector('#verdict').textContent=blankKey[q]
+ document.querySelector('#verdict').textContent=keys[t][q]
  document.querySelector('#detail').textContent=''
  scoreBox.showModal()
  scoreBox.querySelector('button:nth-of-type(2)').focus()
 }
 function setupOX(){
- reveal.hidden=t!==1
- scoreBox.classList.toggle('blank',t===1)
- scoreBox.querySelector('button:nth-of-type(2)').textContent=t===1?'문제로 돌아가기':'다시 풀기'
+ reveal.hidden=!keys[t]
+ scoreBox.classList.toggle('blank',!!keys[t])
+ scoreBox.querySelector('button:nth-of-type(2)').textContent=keys[t]?'문제로 돌아가기':'다시 풀기'
  document.querySelector('#advance').hidden=q===themes[t][2]-1
  scoreBox.close()
- answers.hidden=themes[t][1]>=10
+ answers.hidden=t===0||!!keys[t];answers.lastElementChild.hidden=t>=6
  boardEl.hidden=t!==0
  boardEl.className=''
  pic.parentNode.classList.toggle('play',t===0)
@@ -106,8 +107,8 @@ function setupOX(){
 function choose(value){
  if(stage.hidden||scoreBox.open)return
  const ox=t===0
- if(ox?!/^[OX]$/.test(value):answers.hidden||!(/^[1-5]$/).test(value))return
- const answer=ox?'OXXOOXXXOO'[q]:'4422354331'[themes[t][1]+q],ok=value===answer
+ if(ox?!/^[OX]$/.test(value):answers.hidden||(t>=6&&value==="5")||!(/^[1-5]$/).test(value))return
+ const answer=ox?'OXXOOXXXOO'[q]:t>=6?'2334432324'[themes[t][1]-30+q],ok=value===answer
  const mark=document.querySelector('#mark'),label=x=>ox?x:numbers[Number(x)-1]
  mark.textContent=ok?'O':'X'
  mark.style.color=ok?'#76fbd0':'#ff889b'
