@@ -1,4 +1,4 @@
-<!doctype html><html lang=ko><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>돌려돌려 정책판 · 정책제안부</title>
+<!doctype html><html lang=ko><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>돌려돌려 정책판 · 정책제안반</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#0b1931;color:white;font:16px system-ui,sans-serif}main{width:min(1100px,92%);margin:5vh auto}header,nav{display:flex;align-items:center;gap:10px;flex-wrap:wrap}b{margin-right:auto}header b{letter-spacing:2px;color:#9ddde7}h1{font-size:clamp(32px,5vw,70px);letter-spacing:-.06em;margin:.45em 0}h2{margin:1.2em 0 .55em}small{font-size:14px;font-weight:500;opacity:.76}button{border:0;border-radius:11px;padding:12px 16px;color:white;background:#263855;font:inherit;font-weight:700;cursor:pointer}button:hover,button:focus-visible{outline:3px solid white;outline-offset:2px}article{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}article:last-child{grid-template-columns:repeat(3,1fr)}article button{text-align:left;min-height:136px;background:#a9f1e6;color:#102e41;font-size:clamp(18px,2vw,27px);padding:20px;border-radius:20px}article:last-child button{background:#ffc6d9;color:#501f3a}article small{display:flex;justify-content:space-between;margin-bottom:30px;font-weight:bold}section{height:100dvh;display:flex;flex-direction:column;padding:10px;gap:8px}nav{justify-content:center}nav button{padding:8px 11px}figure{margin:0;flex:1;min-height:0;overflow:auto;text-align:center;background:#060e1b}img{width:100%;height:100%;object-fit:contain;cursor:default}button.active{background:#acede8;color:#123}button:disabled{opacity:.4} [hidden]{display:none}@media(max-width:760px){article,article:last-child{grid-template-columns:repeat(2,1fr)}article button{min-height:90px;padding:14px}article small{margin-bottom:15px}nav{gap:5px}nav button{padding:7px}header b{font-size:14px}}
 
@@ -114,11 +114,11 @@ body.soft.pink{--accent:var(--mochi);--dark:var(--mochiink);--light:var(--mochi)
 @media(max-width:850px){main header .styles{order:4;margin-inline:auto}main header b{letter-spacing:0}main header{flex-wrap:wrap}main header button{font-size:12px;padding:9px}main header .styles button{padding:8px 12px}}
 @media(max-width:560px){#landing .styles{right:50%;transform:translateX(50%)}.styles button{white-space:nowrap}main header b{font-size:12px}main header .styles{margin-top:5px}main h2 small{display:block;margin-top:3px}}
 </style>
-<div id="landing"><div class="styles" role="group" aria-label="화면 색상"></div><div class="intro"><div class="eyebrow">정책제안부 · 축제 퀴즈</div><h1>돌려돌려 정책판</h1><div class="line"></div><p>퀴즈도 풀고, 상품도 받고!</p><button id="enter" onclick="home()">들어가기</button></div></div>
-<main hidden><header><b>정책제안부 · 축제 퀴즈</b><div class="styles" role="group" aria-label="화면 색상"></div><button onclick="titleScreen()">처음으로</button><button onclick="full()">전체 화면</button></header><h1>돌려돌려 정책판</h1><h2>🎣 낚시 기회 <small>5개 테마 · 45문제</small></h2><article></article><h2>🍡 모찌 <small>3개 테마 · 15문제</small></h2><article></article></main>
-<section hidden><header><button onclick="home()">← 테마 선택</button><b id=topic></b><button onclick="pick(t)">문제 선택</button><button onclick="full()">전체 화면</button></header>
+<style>#reward,#judge{margin:14px auto 22px;padding:14px;border-radius:16px;background:color-mix(in srgb,var(--accent) 24%,transparent);font-weight:700}#reward{font-size:24px}#reward small{display:block;font-size:16px;font-weight:500;margin-top:7px;word-break:keep-all}#score #judge button{margin-top:10px}#judge button:first-of-type{background:var(--accent);color:#10213c}</style><div id="landing"><div class="styles" role="group" aria-label="화면 색상"></div><div class="intro"><div class="eyebrow">정책제안반 · 축제 퀴즈</div><h1>돌려돌려 정책판</h1><div class="line"></div><p>퀴즈도 풀고, 상품도 받고!</p><button id="enter" onclick="home()">들어가기</button></div></div>
+<main hidden><header><b>정책제안반 · 축제 퀴즈</b><div class="styles" role="group" aria-label="화면 색상"></div><button onclick="titleScreen()">처음으로</button><button onclick="full()">전체 화면</button></header><h1>돌려돌려 정책판</h1><h2>🎣 낚시 기회 <small>5개 테마 · 45문제</small></h2><article></article><h2>🍡 모찌 <small>3개 테마 · 15문제</small></h2><article></article></main>
+<section hidden><header><button onclick="home()">← 메인으로</button><b id=topic></b><button onclick="pick(t)">문제 선택</button><button onclick="full()">전체 화면</button></header>
 <figure><div id="spread" hidden></div><div id="panel"></div></figure>
-<div id=answers hidden aria-label="선지 선택"></div><footer><button onclick="nextQuestion(-1)">← 이전 문제</button><button id=reveal>정답 확인</button><button class=nextQ onclick="nextQuestion()">다음 문제 →</button></footer><dialog id="score" aria-labelledby="verdict"><span id="mark" aria-hidden="true"></span><h2 id="verdict"></h2><p id="detail"></p><button class="finish" onclick="home()">테마 선택</button><button id="advance" onclick="pick(t)">문제 선택</button><button class="nextQ" onclick="nextQuestion()">다음 문제 →</button></dialog></section><dialog id="picker" aria-labelledby="pickTitle"><header><h2 id="pickTitle"></h2><button onclick="document.querySelector('#picker').close()">닫기</button></header><nav></nav><button hidden id="openPick" aria-live="polite"></button><button id="randomPick">랜덤으로 한 문제</button></dialog>
+<div id=answers hidden aria-label="선지 선택"></div><footer><button onclick="nextQuestion(-1)">← 이전 문제</button><button id=reveal>정답 확인</button><button class=nextQ onclick="nextQuestion()">다음 문제 →</button></footer><dialog id="score" aria-labelledby="verdict"><span id="mark" aria-hidden="true"></span><h2 id="verdict"></h2><p id="detail"></p><div id="reward" hidden aria-live="polite"></div><div id="judge" hidden>진행자 판정<br><button onclick="judgeAnswer(true)">정답 처리</button><button onclick="judgeAnswer(false)">오답 처리</button></div><button class="finish" onclick="home()">메인으로</button><button id="advance" onclick="pick(t)">문제 선택</button><button class="nextQ" onclick="nextQuestion()">다음 문제 →</button></dialog></section><dialog id="picker" aria-labelledby="pickTitle"><header><h2 id="pickTitle"></h2><button onclick="document.querySelector('#picker').close()">닫기</button></header><nav></nav><button hidden id="openPick" aria-live="polite"></button><button id="randomPick">랜덤으로 한 문제</button></dialog>
 <script>
 const palettes={navy:['네이비','#0b1931'],pink:['핑크','#f6aaca'],cream:['크림','#ffeabf']}
 function applyStyle(key,save=false){
@@ -281,8 +281,20 @@ for(let i=1;i<=5;i++){
 const blankKey=["인구과잉", "자유방임주의", "사회복지제도", "공동체주의", "사회적 소수자", "사회적 자본", "이성", "공간적", "사회 구조", "감정"]
 const keys={1:blankKey,3:['분당','소보로','문어','인도','최저임금','스페이스바','USB','반포동','소송','유해진'],4:['아르헨티나','남아프리카 공화국','인도','이란','방글라데시','네팔','몽골','싱가포르','브라질','카타르']}
 const reveal=document.querySelector('#reveal')
+function rewardState(ok){
+ const banner=document.querySelector('#reward')
+ document.querySelector('#judge').hidden=ok!==null
+ banner.hidden=!ok
+ banner.innerHTML=ok?(t<5?'낚시 기회 획득!<small>물고기를 잡고 번호에 맞는 간식을 받아 가세요.</small>':'모찌 획득!<small>진행자에게 모찌를 받아 가세요.</small>'):''
+}
+function judgeAnswer(ok){
+ rewardState(ok)
+ document.querySelector('#verdict').textContent=ok?'정답입니다!':'오답입니다'
+ scoreBox.querySelector('.finish').focus()
+}
 reveal.onclick=()=>{
  if(!keys[t]||stage.hidden||scoreBox.open)return
+ rewardState(null)
  document.querySelector('#mark').textContent=''
  document.querySelector('#verdict').textContent=keys[t][q]
  document.querySelector('#detail').textContent=''
@@ -295,6 +307,7 @@ function choose(value){
  if(ox?!/^[OX]$/.test(value):(answers.hidden&&t<6)||(t>=6&&value==="5")||!(/^[1-5]$/).test(value))return
  const answer=ox?'OXXOOXXXOO'[q]:t>=6?'2334432324'[themes[t][1]-30+q]:'4422354331'[themes[t][1]+q],ok=value===answer
  const mark=document.querySelector('#mark'),label=x=>ox?x:numbers[Number(x)-1]
+ rewardState(ok)
  mark.classList.toggle('wrong',!ok)
  mark.textContent=ok?'O':'X'
  mark.style.color=ok?'#76fbd0':'#ff889b'
