@@ -10,9 +10,23 @@
 #spread aside{position:relative;overflow:hidden}
 #spread img{position:absolute;left:0;height:auto;cursor:inherit}
 @media(max-aspect-ratio:6/5),(max-width:760px){#spread:not([hidden]){grid-template-columns:1fr;align-content:start;gap:24px}#spread.large{width:190%}}
+
+figure.play{container-type:size}
+#board{position:relative;margin:auto;width:min(100cqw,177.777cqh);top:max(0px,calc(50cqh - 28.125cqw));aspect-ratio:16/9}
+#board.big{width:max(135cqw,850px);top:0}
+#board img{display:block;cursor:default}
+#board button{position:absolute;top:54%;width:26%;height:12%;padding:0;background:transparent;border-radius:100px;left:23.8%;touch-action:manipulation}
+#board button+button{left:50.2%}
+#board button:hover,#board button:focus-visible{background:#fff3;outline:3px solid white}
+#board .yes{background:#00e29955;outline:3px solid #55ffbf}
+#board .no{background:#ff325366;outline:3px solid #ff8395}
+#feedback:not([hidden]){display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap}
+#feedback output{font-size:clamp(18px,2vw,26px);font-weight:800}
+#feedback button{padding:8px 12px}
+@media(max-width:700px){#board button{height:18%;top:52%}}
 </style>
 <main><header><b>정책제안부　/　축제 퀴즈</b><button onclick="full()">전체 화면</button></header><h1>돌려돌려 정책판</h1><h2>🎣 낚시 <small>5개 테마 · 45문제</small></h2><article></article><h2>🍡 모찌 <small>3개 테마 · 15문제</small></h2><article></article></main>
-<section hidden><header><button onclick="home()">← 홈</button><b id=topic></b><button onclick="(pic.hidden?spread:pic).click()">확대/축소</button><button onclick="full()">전체 화면</button></header><figure><img id=pic onclick="this.classList.toggle('zoom')"><div id="spread" hidden></div></figure><nav></nav></section>
+<section hidden><header><button onclick="home()">← 홈</button><b id=topic></b><button onclick="t===0?boardEl.classList.toggle('big'):(pic.hidden?spread:pic).click()">확대/축소</button><button onclick="full()">전체 화면</button></header><figure><img id=pic onclick="this.classList.toggle('zoom')"><div id="spread" hidden></div><div id="board" hidden><img alt=""><button aria-label="O 선택" onclick="choose('O')"></button><button aria-label="X 선택" onclick="choose('X')"></button></div></figure><div id="feedback" hidden><output aria-live="polite"></output><button onclick="clearOX()">다시 풀기</button></div><nav></nav></section>
 <script>
 const themes=[['OX 퀴즈',50,10],['빈칸 퀴즈',10,10],['사상가 (중)',0,5],['넌센스',20,10],['국기',40,10],['사상가 (상)',5,5],['국제협약',30,5],['기회비용',35,5]],main=document.querySelector('main'),stage=document.querySelector('section'),nav=document.querySelector('nav'),pic=document.querySelector('img')
 const spread=document.querySelector('#spread')
@@ -34,12 +48,38 @@ function home(){stage.hidden=true;main.hidden=false}
 function show(i,j=0){
 let [name,start,n]=themes[i];if(j<0||j>=n)return;t=i;q=j;main.hidden=true;stage.hidden=false
 let number=k=>k+1+(start===5?5:0)
-document.querySelector('#topic').textContent=name+' · '+number(j)+'번'+(start===10?(j<5?' (중)':' (상)'):'')
-pic.className='';pic.alt=name+' '+number(j)+'번';pic.src=String(start+j).padStart(2,'0')+'.webp';columns(start+j);pic.parentNode.scrollTo(0,0)
+document.querySelector('#topic').textContent=name+' · '+number(j)+'번'+(start===10||start===50?(j<5?' (중)':' (상)'):'')
+pic.className='';pic.alt=name+' '+number(j)+'번';pic.src=String(start+j).padStart(2,'0')+'.webp';columns(start+j);setupOX();pic.parentNode.scrollTo(0,0)
 nav.replaceChildren()
 function btn(label,k){let el=document.createElement('button');el.textContent=label;el.disabled=k<0||k>=n;el.onclick=()=>show(i,k);if(k===j)el.className='active';nav.append(el)}
 btn('이전',j-1);for(let k=0;k<n;k++)btn(number(k),k);btn('다음',j+1)
 }
 themes.forEach(([name,start,n],i)=>{let el=document.createElement('button');el.innerHTML='<small>'+n+'문제 <span>↗</span></small>'+name;el.onclick=()=>show(i);document.querySelectorAll('article')[+(i>=5)].append(el)})
-onkeydown=e=>{if(stage.hidden)return;if(e.key==='ArrowRight')show(t,q+1);if(e.key==='ArrowLeft')show(t,q-1);if(e.key==='Home'||e.key==='h')home()}
+const boardEl=document.querySelector('#board'),feedbackEl=document.querySelector('#feedback'),choices=boardEl.querySelectorAll('button')
+function clearOX(){
+ feedbackEl.hidden=true
+ feedbackEl.firstElementChild.textContent=''
+ choices.forEach(b=>{b.disabled=false;b.className=''})
+}
+function setupOX(){
+ clearOX()
+ boardEl.hidden=t!==0
+ boardEl.className=''
+ pic.parentNode.classList.toggle('play',t===0)
+ if(t===0){
+  pic.hidden=true
+  boardEl.firstElementChild.alt=pic.alt
+  boardEl.firstElementChild.src=pic.src
+ }
+}
+function choose(value){
+ if(t!==0||stage.hidden||!feedbackEl.hidden)return
+ const answer='OXXOOXXXOO'[q],ok=value===answer
+ choices.forEach((b,i)=>{b.disabled=true;b.className='OX'[i]===answer?'yes':'OX'[i]===value?'no':''})
+ const result=feedbackEl.firstElementChild
+ result.style.color=ok?'#79fbd0':'#ffb3c0'
+ result.textContent=ok?'정답입니다!  '+answer:'아쉬워요!  정답은 '+answer
+ feedbackEl.hidden=false
+}
+onkeydown=e=>{if(stage.hidden)return;if(!e.ctrlKey&&!e.metaKey&&!e.altKey&&/^[ox]$/i.test(e.key))choose(e.key.toUpperCase());if(e.key==='ArrowRight')show(t,q+1);if(e.key==='ArrowLeft')show(t,q-1);if(e.key==='Home'||e.key==='h')home()}
 </script></html>
