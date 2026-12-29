@@ -56,10 +56,19 @@ figure.play{container-type:size}
 
 article button small{font-size:clamp(11px,1.25vw,14px);gap:3px}
 @media(max-width:700px){main header{gap:6px}main header button{padding:8px 9px;font-size:12px}}
+#picker nav button{transition:background-color .13s,color .13s,transform .13s}
+#picker nav button:disabled{opacity:1;outline:none;background:#233c5e;color:white}
+#picker nav button.current{background:#a9f1e6;color:#102e41;transform:translateY(-3px);box-shadow:0 4px 0 #4faeaa}
+#randomPick:disabled{opacity:1;background:#344c69;color:white}
+#picker:has(#openPick[hidden]){padding-bottom:calc(clamp(16px,4vw,32px) + 60px)}#openPick{background:#a9f1e6;color:#102e41;width:100%;margin-bottom:10px;padding:14px}
+#openPick:not([hidden])+#randomPick{background:#263855;color:white}
+.nextQ{background:#a9f1e6;color:#102e41}
+@media(max-width:650px){section header{gap:5px}section header button{padding:10px 8px;font-size:13px}section header b{order:-1;width:100%}}
+@media(prefers-reduced-motion:reduce){#picker nav button{transition:none}}
 </style>
 <div id="landing"><div class="intro"><div class="eyebrow">정책제안부 · 축제 퀴즈</div><h1>돌려돌려 정책판</h1><div class="line"></div><p>퀴즈도 풀고, 상품도 받고!</p><button id="enter" onclick="home()">들어가기</button></div></div>
 <main hidden><header><b>정책제안부　/　축제 퀴즈</b><button onclick="titleScreen()">처음으로</button><button onclick="full()">전체 화면</button></header><h1>돌려돌려 정책판</h1><h2>🎣 낚시 <small>5개 테마 · 45문제</small></h2><article></article><h2>🍡 모찌 <small>3개 테마 · 15문제</small></h2><article></article></main>
-<section hidden><header><button onclick="home()">← 테마 선택</button><b id=topic></b><button onclick="pick(t)">문제 선택</button><button onclick="full()">전체 화면</button></header><figure><img id=pic><div id="spread" hidden></div><div id="board" hidden><img alt=""><button aria-label="O 선택" onclick="choose('O')"></button><button aria-label="X 선택" onclick="choose('X')"></button></div></figure><button hidden id="reveal">정답 확인</button><div id="answers" hidden aria-label="선지 선택"></div><dialog id="score" aria-labelledby="verdict"><span id="mark" aria-hidden="true"></span><h2 id="verdict"></h2><p id="detail"></p><button class="finish" onclick="home()">테마 선택</button><button id="advance" onclick="pick(t)">같은 테마 문제 선택</button></dialog></section><dialog id="picker" aria-labelledby="pickTitle"><header><h2 id="pickTitle"></h2><button onclick="document.querySelector('#picker').close()">닫기</button></header><nav></nav><button id="randomPick">랜덤으로 한 문제</button></dialog>
+<section hidden><header><button onclick="home()">← 테마 선택</button><b id=topic></b><button class="nextQ" onclick="nextQuestion()">다음 문제 →</button><button onclick="pick(t)">문제 선택</button><button onclick="full()">전체 화면</button></header><figure><img id=pic><div id="spread" hidden></div><div id="board" hidden><img alt=""><button aria-label="O 선택" onclick="choose('O')"></button><button aria-label="X 선택" onclick="choose('X')"></button></div></figure><button hidden id="reveal">정답 확인</button><div id="answers" hidden aria-label="선지 선택"></div><dialog id="score" aria-labelledby="verdict"><span id="mark" aria-hidden="true"></span><h2 id="verdict"></h2><p id="detail"></p><button class="finish" onclick="home()">테마 선택</button><button id="advance" onclick="pick(t)">문제 선택</button><button class="nextQ" onclick="nextQuestion()">다음 문제 →</button></dialog></section><dialog id="picker" aria-labelledby="pickTitle"><header><h2 id="pickTitle"></h2><button onclick="document.querySelector('#picker').close()">닫기</button></header><nav></nav><button hidden id="openPick" aria-live="polite"></button><button id="randomPick">랜덤으로 한 문제</button></dialog>
 <script>
 const themes=[['OX 퀴즈',50,10],['빈칸 퀴즈',10,10],['사상가 (중)',0,5],['넌센스',20,10],['국기',40,10],['사상가 (상)',5,5],['국제협약',30,5],['기회비용',35,5]],main=document.querySelector('main'),stage=document.querySelector('section'),nav=document.querySelector('nav'),pic=document.querySelector('img')
 const spread=document.querySelector('#spread')
@@ -94,7 +103,18 @@ function full(){if(document.fullscreenElement)document.exitFullscreen();else if(
 
 function titleScreen(){scoreBox.close();stage.hidden=true;main.hidden=true;landing.hidden=false}
 function home(){scoreBox.close();stage.hidden=true;landing.hidden=true;main.hidden=false;}
+function nextQuestion(){
+ if(!stage.hidden)show(t,(q+1)%themes[t][2])
+}
+const rand=document.querySelector('#randomPick'),openPick=document.querySelector('#openPick')
+let timer
+picker.addEventListener('close',()=>{if(!picker.open)clearTimeout(timer)})
 function pick(i){
+ clearTimeout(timer)
+ openPick.hidden=true
+ rand.disabled=false
+ rand.textContent='랜덤으로 한 문제'
+
  home()
  const [name,start,n]=themes[i]
  document.querySelector('#pickTitle').textContent=name+' · 문제 선택'
@@ -105,7 +125,33 @@ function pick(i){
  b.setAttribute('aria-label',b.textContent+'번 열기')
  b.onclick=()=>show(i,k);nav.append(b)
  }
- document.querySelector('#randomPick').onclick=()=>show(i,Math.floor(Math.random()*n))
+ rand.onclick=()=>{
+  const buttons=Array.from(nav.children),target=Math.floor(Math.random()*n)
+  const end=(n===5?10:n)+target
+  let step=matchMedia('(prefers-reduced-motion: reduce)').matches?end:0
+  openPick.hidden=true
+  rand.disabled=true
+  rand.textContent='문제 고르는 중…'
+  buttons.forEach(b=>b.disabled=true)
+  function move(){
+   if(!picker.open)return
+   buttons.forEach((b,k)=>b.classList.toggle('current',k===step%n))
+   if(step===end){
+    buttons.forEach(b=>b.disabled=false)
+    rand.disabled=false
+    rand.textContent='다시 뽑기'
+    openPick.textContent=buttons[target].textContent+'번 문제 열기'
+    openPick.onclick=()=>show(i,target)
+    openPick.hidden=false
+    openPick.focus({preventScroll:true})
+    return
+   }
+   const delay=90+Math.max(0,5-(end-step))*38
+   step++
+   timer=setTimeout(move,delay)
+  }
+  move()
+ }
  picker.showModal()
 }
 
@@ -196,6 +242,7 @@ onkeydown=e=>{
  if(/^[ox1-5]$/i.test(e.key))choose(e.key.toUpperCase())
 
 
+ if(e.key==='ArrowRight'){e.preventDefault();nextQuestion()}
  if(e.key==='Home'||e.key==='h')home()
 }
 </script></html>
