@@ -108,7 +108,7 @@ function choose(value){
  if(stage.hidden||scoreBox.open)return
  const ox=t===0
  if(ox?!/^[OX]$/.test(value):answers.hidden||(t>=6&&value==="5")||!(/^[1-5]$/).test(value))return
- const answer=ox?'OXXOOXXXOO'[q]:t>=6?'2334432324'[themes[t][1]-30+q],ok=value===answer
+ const answer=ox?'OXXOOXXXOO'[q]:t>=6?'2334432324'[themes[t][1]-30+q]:'4422354331'[themes[t][1]+q],ok=value===answer
  const mark=document.querySelector('#mark'),label=x=>ox?x:numbers[Number(x)-1]
  mark.textContent=ok?'O':'X'
  mark.style.color=ok?'#76fbd0':'#ff889b'
