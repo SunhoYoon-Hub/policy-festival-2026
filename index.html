@@ -1,0 +1,23 @@
+<!doctype html><html lang=ko><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>돌려돌려 정책판 · 정책제안부</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#0b1931;color:white;font:16px system-ui,sans-serif}main{width:min(1100px,92%);margin:5vh auto}header,nav{display:flex;align-items:center;gap:10px;flex-wrap:wrap}b{margin-right:auto}header b{letter-spacing:2px;color:#9ddde7}h1{font-size:clamp(32px,5vw,70px);letter-spacing:-.06em;margin:.45em 0}h2{margin:1.2em 0 .55em}small{font-size:14px;font-weight:500;opacity:.76}button{border:0;border-radius:11px;padding:12px 16px;color:white;background:#263855;font:inherit;font-weight:700;cursor:pointer}button:hover,button:focus-visible{outline:3px solid white;outline-offset:2px}article{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}article:last-child{grid-template-columns:repeat(3,1fr)}article button{text-align:left;min-height:136px;background:#a9f1e6;color:#102e41;font-size:clamp(18px,2vw,27px);padding:20px;border-radius:20px}article:last-child button{background:#ffc6d9;color:#501f3a}article small{display:flex;justify-content:space-between;margin-bottom:30px;font-weight:bold}section{height:100dvh;display:flex;flex-direction:column;padding:10px;gap:8px}nav{justify-content:center}nav button{padding:8px 11px}figure{margin:0;flex:1;min-height:0;overflow:auto;text-align:center;background:#060e1b}img{width:100%;height:100%;object-fit:contain;cursor:zoom-in}.zoom{height:auto;min-width:850px;cursor:zoom-out}button.active{background:#acede8;color:#123}button:disabled{opacity:.4} [hidden]{display:none}@media(max-width:760px){article,article:last-child{grid-template-columns:repeat(2,1fr)}article button{min-height:90px;padding:14px}article small{margin-bottom:15px}nav{gap:5px}nav button{padding:7px}header b{font-size:14px}}
+</style>
+<main><header><b>정책제안부　/　축제 퀴즈</b><button onclick="full()">전체 화면</button></header><h1>돌려돌려 정책판</h1><h2>🎣 낚시 <small>5개 테마 · 45문제</small></h2><article></article><h2>🍡 모찌 <small>3개 테마 · 15문제</small></h2><article></article></main>
+<section hidden><header><button onclick="home()">← 홈</button><b id=topic></b><button onclick="pic.click()">확대/축소</button><button onclick="full()">전체 화면</button></header><figure><img id=pic onclick="this.classList.toggle('zoom')"></figure><nav></nav></section>
+<script>
+const themes=[['OX 퀴즈',50,10],['빈칸 퀴즈',10,10],['사상가 중',0,5],['넌센스',20,10],['국기',40,10],['사상가 상',5,5],['국제협약',30,5],['기회비용',35,5]],main=document.querySelector('main'),stage=document.querySelector('section'),nav=document.querySelector('nav'),pic=document.querySelector('img')
+let t,q
+function full(){if(document.fullscreenElement)document.exitFullscreen();else if(document.documentElement.requestFullscreen)document.documentElement.requestFullscreen();else alert('브라우저의 전체 화면 기능을 이용해 주세요.')}
+function home(){stage.hidden=true;main.hidden=false}
+function show(i,j=0){
+let [name,start,n]=themes[i];if(j<0||j>=n)return;t=i;q=j;main.hidden=true;stage.hidden=false
+let number=k=>k+1+(start===5?5:0)
+document.querySelector('#topic').textContent=name+' · '+number(j)+'번'+(start===10?(j<5?' (중)':' (상)'):'')
+pic.className='';pic.alt=name+' '+number(j)+'번';pic.src=String(start+j).padStart(2,'0')+'.webp';pic.parentNode.scrollTo(0,0)
+nav.replaceChildren()
+function btn(label,k){let el=document.createElement('button');el.textContent=label;el.disabled=k<0||k>=n;el.onclick=()=>show(i,k);if(k===j)el.className='active';nav.append(el)}
+btn('이전',j-1);for(let k=0;k<n;k++)btn(number(k),k);btn('다음',j+1)
+}
+themes.forEach(([name,start,n],i)=>{let el=document.createElement('button');el.innerHTML='<small>'+n+'문제 <span>↗</span></small>'+name;el.onclick=()=>show(i);document.querySelectorAll('article')[+(i>=5)].append(el)})
+onkeydown=e=>{if(stage.hidden)return;if(e.key==='ArrowRight')show(t,q+1);if(e.key==='ArrowLeft')show(t,q-1);if(e.key==='Home'||e.key==='h')home()}
+</script></html>
