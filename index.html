@@ -11,20 +11,6 @@
 #spread img{position:absolute;left:0;height:auto;cursor:inherit}
 @media(max-aspect-ratio:6/5),(max-width:760px){#spread:not([hidden]){grid-template-columns:1fr;align-content:start;gap:24px}}
 
-figure.play{container-type:size}
-#board{position:relative;margin:auto;width:min(100cqw,177.777cqh);top:max(0px,calc(50cqh - 28.125cqw));aspect-ratio:16/9}
-
-#board img{display:block;cursor:default}
-#board button{position:absolute;top:54%;width:26%;height:12%;padding:0;background:transparent;border-radius:100px;left:23.8%;touch-action:manipulation}
-#board button+button{left:50.2%}
-#board button:hover,#board button:focus-visible{background:#fff3;outline:3px solid white}
-#board .yes{background:#00e29955;outline:3px solid #55ffbf}
-#board .no{background:#ff325366;outline:3px solid #ff8395}
-#feedback:not([hidden]){display:flex;align-items:center;justify-content:center;gap:14px;flex-wrap:wrap}
-#feedback output{font-size:clamp(18px,2vw,26px);font-weight:800}
-#feedback button{padding:8px 12px}
-@media(max-width:700px){#board button{height:18%;top:52%}}
-
 #answers:not([hidden]){display:flex;justify-content:center;gap:clamp(5px,1vw,15px);align-items:center}
 #answers button{background:#ecf4ff;color:#15264a;font:700 clamp(23px,4vh,38px) system-ui;padding:0;width:clamp(43px,7vw,90px);height:clamp(42px,7vh,68px)}
 #answers button:hover{background:#90f0df}
@@ -48,9 +34,6 @@ figure.play{container-type:size}
 .intro .line{height:4px;width:72px;background:#ffc6d9;margin:0 auto 26px;border-radius:4px}
 #picker{background:#112441;color:white;width:min(500px,94vw);border:1px solid #40546e;border-radius:24px;padding:clamp(16px,4vw,32px);margin:auto}#picker::backdrop{background:#020c20b8;backdrop-filter:blur(4px)}#picker h2{margin:0;flex:1;text-align:left}#picker nav{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:20px 0;padding:0}#picker nav button{background:#233c5e;color:white;padding:0;min-width:0;width:100%;height:58px;font-size:21px;border-radius:13px}#picker nav button:hover,#picker nav button:focus-visible{background:#a9f1e6;color:#102e41}#randomPick{width:100%;background:#a9f1e6;color:#102e41;padding:14px}
 
-
-
-
 #score .finish{background:#a9f1e6;color:#102e41}
 #advance{background:#263855;color:white}
 
@@ -65,12 +48,106 @@ article button small{font-size:clamp(11px,1.25vw,14px);gap:3px}
 .nextQ{background:#a9f1e6;color:#102e41}
 @media(max-width:650px){section header{gap:5px}section header button{padding:10px 8px;font-size:13px}section header b{order:-1;width:100%}}
 @media(prefers-reduced-motion:reduce){#picker nav button{transition:none}}
+body{--accent:#a9f1e6;--dark:#10635f;--light:#e2f8f4}body.pink{--accent:#ffc6d9;--dark:#963853;--light:#ffebf1}
+section{gap:14px;padding:clamp(12px,2.2vw,32px) max(2.8vw,calc(50vw - 710px));height:100vh;height:100dvh}
+section header b{letter-spacing:-.02em;font-size:clamp(16px,2vw,23px);margin:auto;color:var(--accent)}
+section header button,footer button{font-size:clamp(14px,1.6vw,19px);padding:13px 18px}
+footer{display:flex;align-items:center;justify-content:space-between;gap:6px}
+#reveal,.nextQ,#score .finish,#picker nav button.current,#openPick,#randomPick:not(:disabled){background:var(--accent);color:#10213c}
+#picker nav button.current{box-shadow:0 4px 0 var(--dark)}
+#openPick:not([hidden])+#randomPick{background:#263855;color:white}
+#score.blank #verdict{color:var(--accent)}
+figure{border-radius:22px;background:#fafbfd;color:#102440}
+#panel:not([hidden]){display:flex;flex-direction:column;justify-content:center;align-items:center;min-height:100%;padding:clamp(18px,4vw,64px);gap:clamp(20px,5vh,55px);word-break:keep-all}
+#panel h2{font-size:clamp(26px,min(4vw,6.3vh),58px);letter-spacing:-.045em;line-height:1.46;text-wrap:balance;max-width:22em;margin:0}
+#panel.long h2{font-size:clamp(22px,min(3.25vw,5vh),48px);max-width:26em}
+.gap{color:var(--dark);white-space:nowrap;letter-spacing:.02em;padding:0 .14em;border-radius:8px;background:var(--light)}
+.ox,.options{display:grid;grid-template-columns:1fr 1fr;gap:clamp(12px,2vw,30px);width:100%}
+.ox{max-width:780px}
+.ox button{background:#cef6ed;color:#09635b;font:800 clamp(46px,9vh,105px)/1 Arial;padding:3vh;border-radius:20px}
+.ox button+button{background:#ffe1ea;color:#a33358}
+#panel.multiple,#panel.flag{gap:3vh;padding:3vw}
+#panel.multiple h2,#panel.flag h2{font-size:clamp(23px,min(3.3vw,5.3vh),48px);max-width:30em}
+#panel p{margin:0;line-height:1.65;font-size:clamp(17px,2vw,26px);color:#405473}
+.options{gap:1.6vh}
+.options button{display:flex;text-align:left;align-items:center;gap:.65em;background:white;color:#142742;border:2px solid #dfe5ee;letter-spacing:-.025em;line-height:1.44;font-size:clamp(16px,min(2.05vw,3.4vh),31px);padding:1em;min-height:12vh;word-break:keep-all}
+.options span{color:var(--dark);font-size:1.25em}
+#panel button:focus-visible,#panel button:hover{outline:3px solid var(--dark)}
+.flag div{width:min(88%,70vh,820px);aspect-ratio:720/444;overflow:hidden;position:relative;border-radius:8px;background:#fbf5f3}
+.flag img{position:absolute;left:-50%;top:-46.4%;width:200%;height:auto}
+@media(max-width:700px){section{gap:10px;padding:12px}section header b{width:100%;order:-1;text-align:center;padding:5px}section header{justify-content:space-between;gap:4px}section header button,footer button,#reveal{font-size:13px;padding:12px 10px}#panel.multiple{padding:20px 14px}.options{grid-template-columns:1fr}.options button{min-height:56px;padding:.72em}#panel h2{font-size:23px}#panel.long h2{font-size:20px}.flag div{width:100%}#answers button{height:44px}}
+
+.flag .iran{aspect-ratio:7/4;background:white;border-radius:0}
+.flag .iran img{position:static;width:100%;display:block}
+.styles{display:flex;align-items:center;gap:3px;background:#20334e;padding:4px;border-radius:16px}
+.styles button{display:flex;align-items:center;justify-content:center;gap:7px;font-size:14px;padding:9px 12px;border-radius:12px;background:transparent;color:#d2dfed}
+.styles button:before{content:"";width:12px;height:12px;border-radius:50%;background:var(--dot);box-shadow:0 0 0 1px #8991a880}
+.styles button[aria-pressed=true]{background:white;color:#152441;box-shadow:0 1px 5px #12234417}
+#landing .styles{position:absolute;top:20px;right:4vw}
+#landing:not([hidden]){position:relative;padding-block:90px 55px}
+body[data-style=pink]{--bg:#fff0f5;--ink:#60384d;--muted:#83556b;--button:#f9dce8;--fish:#d0e5fc;--fishink:#294f77;--mochi:#f8c3da;--mochiink:#783555;--edge:#edd2df;--strong:#ab3e6e;--shade:#55253859;--paper:#fffcfd}
+body[data-style=cream]{--bg:#fffaed;--ink:#443f37;--muted:#735d4b;--button:#f3e6cc;--fish:#c9eae0;--fishink:#21544a;--mochi:#f7cfdd;--mochiink:#753a52;--edge:#e9dcc5;--strong:#286454;--shade:#43352359;--paper:#fffefb}
+body.soft{background:var(--bg);color:var(--ink);--accent:var(--fish);--dark:var(--fishink);--light:var(--fish)}
+body.soft.pink{--accent:var(--mochi);--dark:var(--mochiink);--light:var(--mochi)}
+.soft .intro .eyebrow,.soft main header b,.soft .intro p{color:var(--muted)}
+.soft .intro .line{background:var(--strong)}
+.soft #enter{background:var(--strong);color:white}
+.soft button,.soft #advance,.soft #openPick:not([hidden])+#randomPick,.soft #randomPick:disabled{background:var(--button);color:var(--ink)}
+.soft .styles{background:var(--button)}
+.soft .styles button{color:var(--muted)}
+.soft .styles button[aria-pressed=true]{color:var(--ink);background:white}
+.soft button:hover,.soft button:focus-visible{outline-color:var(--strong)}
+.soft article button{background:var(--fish);color:var(--fishink)}
+.soft article:last-child button{background:var(--mochi);color:var(--mochiink)}
+.soft #picker,.soft #score{background:var(--paper);border-color:var(--edge);color:var(--ink);box-shadow:0 18px 80px #44283726}
+.soft #picker::backdrop,.soft #score::backdrop{background:var(--shade);backdrop-filter:blur(5px)}
+.soft #picker nav button{background:var(--button);color:var(--ink)}
+.soft #picker nav button.current,.soft #picker nav button:enabled:hover,.soft #openPick,.soft #randomPick:not(:disabled),.soft .nextQ,.soft #reveal,.soft #score .finish{background:var(--accent);color:var(--dark)}
+.soft section header b,.soft #score.blank #verdict{color:var(--dark)}
+.soft figure{background:var(--paper);border:1px solid var(--edge);color:var(--ink);box-shadow:0 4px 12px #49302506}
+.soft .options button,.soft #answers button{background:white;border:1px solid var(--edge);color:var(--ink)}
+.soft #panel p{color:var(--muted)}
+.soft #panel .ox button:first-child{background:var(--fish);color:var(--fishink)}
+.soft #panel .ox button:last-child{background:var(--mochi);color:var(--mochiink)}
+.soft #mark{color:#087457!important}
+.soft #mark.wrong{color:#bd3159!important}
+@media(max-width:850px){main header .styles{order:4;margin-inline:auto}main header b{letter-spacing:0}main header{flex-wrap:wrap}main header button{font-size:12px;padding:9px}main header .styles button{padding:8px 12px}}
+@media(max-width:560px){#landing .styles{right:50%;transform:translateX(50%)}.styles button{white-space:nowrap}main header b{font-size:12px}main header .styles{margin-top:5px}main h2 small{display:block;margin-top:3px}}
 </style>
-<div id="landing"><div class="intro"><div class="eyebrow">정책제안부 · 축제 퀴즈</div><h1>돌려돌려 정책판</h1><div class="line"></div><p>퀴즈도 풀고, 상품도 받고!</p><button id="enter" onclick="home()">들어가기</button></div></div>
-<main hidden><header><b>정책제안부　/　축제 퀴즈</b><button onclick="titleScreen()">처음으로</button><button onclick="full()">전체 화면</button></header><h1>돌려돌려 정책판</h1><h2>🎣 낚시 <small>5개 테마 · 45문제</small></h2><article></article><h2>🍡 모찌 <small>3개 테마 · 15문제</small></h2><article></article></main>
-<section hidden><header><button onclick="home()">← 테마 선택</button><b id=topic></b><button class="nextQ" onclick="nextQuestion()">다음 문제 →</button><button onclick="pick(t)">문제 선택</button><button onclick="full()">전체 화면</button></header><figure><img id=pic><div id="spread" hidden></div><div id="board" hidden><img alt=""><button aria-label="O 선택" onclick="choose('O')"></button><button aria-label="X 선택" onclick="choose('X')"></button></div></figure><button hidden id="reveal">정답 확인</button><div id="answers" hidden aria-label="선지 선택"></div><dialog id="score" aria-labelledby="verdict"><span id="mark" aria-hidden="true"></span><h2 id="verdict"></h2><p id="detail"></p><button class="finish" onclick="home()">테마 선택</button><button id="advance" onclick="pick(t)">문제 선택</button><button class="nextQ" onclick="nextQuestion()">다음 문제 →</button></dialog></section><dialog id="picker" aria-labelledby="pickTitle"><header><h2 id="pickTitle"></h2><button onclick="document.querySelector('#picker').close()">닫기</button></header><nav></nav><button hidden id="openPick" aria-live="polite"></button><button id="randomPick">랜덤으로 한 문제</button></dialog>
+<div id="landing"><div class="styles" role="group" aria-label="화면 색상"></div><div class="intro"><div class="eyebrow">정책제안부 · 축제 퀴즈</div><h1>돌려돌려 정책판</h1><div class="line"></div><p>퀴즈도 풀고, 상품도 받고!</p><button id="enter" onclick="home()">들어가기</button></div></div>
+<main hidden><header><b>정책제안부 · 축제 퀴즈</b><div class="styles" role="group" aria-label="화면 색상"></div><button onclick="titleScreen()">처음으로</button><button onclick="full()">전체 화면</button></header><h1>돌려돌려 정책판</h1><h2>🎣 낚시 기회 <small>5개 테마 · 45문제</small></h2><article></article><h2>🍡 모찌 <small>3개 테마 · 15문제</small></h2><article></article></main>
+<section hidden><header><button onclick="home()">← 테마 선택</button><b id=topic></b><button onclick="pick(t)">문제 선택</button><button onclick="full()">전체 화면</button></header>
+<figure><div id="spread" hidden></div><div id="panel"></div></figure>
+<div id=answers hidden aria-label="선지 선택"></div><footer><button onclick="nextQuestion(-1)">← 이전 문제</button><button id=reveal>정답 확인</button><button class=nextQ onclick="nextQuestion()">다음 문제 →</button></footer><dialog id="score" aria-labelledby="verdict"><span id="mark" aria-hidden="true"></span><h2 id="verdict"></h2><p id="detail"></p><button class="finish" onclick="home()">테마 선택</button><button id="advance" onclick="pick(t)">문제 선택</button><button class="nextQ" onclick="nextQuestion()">다음 문제 →</button></dialog></section><dialog id="picker" aria-labelledby="pickTitle"><header><h2 id="pickTitle"></h2><button onclick="document.querySelector('#picker').close()">닫기</button></header><nav></nav><button hidden id="openPick" aria-live="polite"></button><button id="randomPick">랜덤으로 한 문제</button></dialog>
 <script>
-const themes=[['OX 퀴즈',50,10],['빈칸 퀴즈',10,10],['사상가 (중)',0,5],['넌센스',20,10],['국기',40,10],['사상가 (상)',5,5],['국제협약',30,5],['기회비용',35,5]],main=document.querySelector('main'),stage=document.querySelector('section'),nav=document.querySelector('nav'),pic=document.querySelector('img')
+const palettes={navy:['네이비','#0b1931'],pink:['핑크','#f6aaca'],cream:['크림','#ffeabf']}
+function applyStyle(key,save=false){
+ if(!Object.hasOwn(palettes,key))key='navy'
+ document.body.dataset.style=key
+ document.body.classList.toggle('soft',key!=='navy')
+ document.querySelectorAll('.styles button').forEach(el=>el.setAttribute('aria-pressed',String(el.dataset.mode===key)))
+ if(save){
+  try{localStorage.setItem('quiz-color',key)}catch{}
+  try{let url=new URL(location.href);url.searchParams.set('theme',key);history.replaceState(null,'',url)}catch{}
+ }
+}
+for(const group of document.querySelectorAll('.styles')){
+ for(const [key,[name,color]] of Object.entries(palettes)){
+  let button=document.createElement('button')
+  button.dataset.mode=key;button.textContent=name;button.style.setProperty('--dot',color)
+  button.onclick=()=>applyStyle(key,true);group.append(button)
+ }
+}
+let preferred
+try{preferred=localStorage.getItem('quiz-color')}catch{}
+applyStyle(new URLSearchParams(location.search).get('theme')||preferred)
+
+const data=["채권은 이자 수익을 기대할 수 있으며 만기가 있는 금융 상품이다.", "상업 자본주의 시대의 특징은 산업 혁명으로 인한 공장제 기계 공업의 발달이다.", "석탄은 고기 조산대 주변에 주로 분포하며, 냉동 액화 기술의 발달로 국제 이동량이 증가하였다.", "공공재는 비배제성으로 인해 무임승차 문제가 발생한다.", "아리스토텔레스는 이성을 동반한 덕을 통해 행복을 성취할 수 있다고 보았다.", "스태그플레이션이 발생하자 미국 레이건 정부와 영국 대처 정부는 신자유주의에 부합하는 큰 정부를 추구하였다.", "아리스토텔레스는 물질적 부가 행복의 실현에 기여할 수 없다고 보았다.", "석유는 석탄보다 상용화된 시기가 빠르고 세계 1차 에너지 소비량에서 차지하는 비율이 높다.", "롤스는 완전히 정의로운 사회에서는 시민 불복종이 불가능하다고 보았다.", "청소년 노동자는 하루 7시간 이내의 근로가 가능하다.", "개발도상국에서는 생활 수준이 향상되면서 사망률은 빠르게 감소하지만 출생률은 여전히 높아 [4] 문제가 발생할 수 있다.", "애덤 스미스는 시장에 대한 국가 개입을 최소화하고 개인의 경제적 자유를 보장하는 [6]를 주장하였다.", "[6]는 사회적 약자를 포함한 모든 구성원이 최소한의 인간다운 삶을 살 수 있도록 지원하는 제도이다.", "[5]는 인간의 삶이 공동체에 뿌리를 두고 있음을 강조하는 사상이다.", "[3 3]는 신체적·문화적 특징 등으로 다른 집단과 구별되어 차별받으며, 자신이 차별받는 집단에 속한다는 의식을 가진 사람이다.", "신뢰와 같이 구성원 간 협력을 쉽게 하는 [3 2]을 늘리면 개인과 공동체 전체의 행복 증진에 이바지할 수 있다.", "아리스토텔레스는 [2]의 기능을 잘 발휘하여 덕을 추구할 때 삶의 궁극적 목적인 행복에 도달할 수 있다고 보았다.", "통합적 관점이란 인간과 사회, 환경이 상호 작용하며 나타나는 현상을 시간적 관점, [3] 관점, 사회적 관점, 윤리적 관점에서 종합적으로 바라보는 것이다.", "사회적 관점이란 개인과 사회의 상호 작용에 주목하여 [2 2]나 사회 제도의 영향과 관련지어 사회 현상을 분석하는 관점이다.", "스토아학파는 [2]에 방해받지 않는 초연한 태도로 자연의 질서에 따라 사는 것을 행복이라고 보았다.", "바람이 귀엽게 부는 곳은?", "빵이 목장에 간 이유는?", "달에서 쓰는 언어는?", "차도가 없는 나라는?", "세상에서 가장 가난한 왕은?", "우주인들이 술을 마시는 장소는?", "미국에서 비가 내리면?", "덜 뚱뚱한 사람들이 모여 사는 동네는?", "소가 노래하면?", "몸에 나쁜 청바지는?", "협약에 대한 설명으로 가장 적절한 것은?|개인이 자신의 이익을 위해 혼자 정하는 규칙이다.|여러 국가나 주체가 공동의 목적을 위해 합의한 약속이다.|한 국가가 다른 국가에 일방적으로 명령하는 것이다.|국가 간 교류를 금지하기 위해 만든 규칙이다.", "국제 협약이 필요한 이유로 가장 적절한 것은?|국가 간 경쟁을 완전히 없애기 위해|모든 국가의 경제 수준을 동일하게 만들기 위해|국경을 넘어 발생하는 문제를 국가들이 함께 해결하기 위해|한 국가가 세계의 모든 문제를 해결하도록 하기 위해", "다음 중 국제 협약의 사례로 가장 적절한 것은?|한 학교에서 학생들의 교복 착용 규칙을 정하는 것|한 기업에서 직원들의 근무 시간을 정하는 것|여러 국가가 해양 오염을 줄이기 위한 공동 기준에 합의하는 것|한 가정에서 집안일 담당자를 정하는 것", "국제 협약에 대한 설명으로 옳지 않은 것은?|환경 문제 해결을 목적으로 체결될 수 있다.|국가 간 협력을 촉진하는 역할을 한다.|여러 국가가 공동의 기준을 마련할 수 있다.|국제 협약을 체결하면 모든 국가가 자동으로 같은 법률을 갖게 된다.", "국제 협약을 체결한 국가의 바람직한 태도로 가장 적절한 것은?|자국에 불리한 내용은 무조건 무시한다.|협약의 내용을 다른 국가에만 실천하도록 요구한다.|협약의 목적과 관계없이 형식적으로만 참여한다.|협약에서 합의한 내용을 책임 있게 이행하도록 노력한다.", "기회비용에 대한 설명으로 가장 적절한 것은?|어떤 선택을 할 때 지불한 돈의 합계이다.|선택한 대안으로 얻는 모든 이익을 의미한다.|포기한 대안들의 가치 중 가장 큰 값이다.|선택 가능한 모든 대안의 가치를 더한 것이다.", "지민이가 주말에 영화를 선택했을 때 기회비용은?~영화 보기 9점 · 친구 만나기 7점 · 집에서 쉬기 5점|만족도 5점|만족도 7점|만족도 9점|만족도 12점", "민수가 방과 후 운동을 선택했을 때 기회비용은?~각 활동의 가치 　아르바이트 50,000원 · 운동 8,000원 · 독서 6,000원|6,000원|8,000원|50,000원|58,000원", "수연이가 세 가지 중 책을 선택했을 때 기회비용은?~구매 비용은 모두 같고, 각 대안의 가치는 책 9,000원 · 간식 7,000원 · 문구류 4,000원이다.|4,000원|7,000원|9,000원|11,000원", "기회비용에 대한 설명으로 옳은 것은?|선택 가능한 대안이 많을수록 기회비용은 반드시 0이 된다.|기회비용은 반드시 화폐 단위로만 측정해야 한다.|하나를 선택하면 포기한 대안의 가치는 사라진다.|선택할 때 포기한 대안 중 가장 큰 가치가 기회비용이다."]
+// Iran flag: https://commons.wikimedia.org/wiki/File:Flag_of_Iran.svg
+const assets=Array.from({length:60},(_,i)=>String(i).padStart(2,'0')+'.webp')
+assets[43]='data:image/svg+xml;base64,PD94bWwgdmVyc2lvbj0iMS4wIiBlbmNvZGluZz0iVVRGLTgiPz4NCjxzdmcgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiB4bWxuczp4bGluaz0iaHR0cDovL3d3dy53My5vcmcvMTk5OS94bGluayIgd2lkdGg9IjYzMCIgaGVpZ2h0PSIzNjAiPg0KPHJlY3Qgd2lkdGg9IjYzMCIgaGVpZ2h0PSIzNjAiIGZpbGw9IiNkYTAwMDAiLz4NCjxyZWN0IHdpZHRoPSI2MzAiIGhlaWdodD0iMjQwIiBmaWxsPSIjZmZmIi8+DQo8cmVjdCB3aWR0aD0iNjMwIiBoZWlnaHQ9IjEyMCIgZmlsbD0iIzIzOWY0MCIvPg0KPGcgdHJhbnNmb3JtPSJ0cmFuc2xhdGUoOC40LDEwMC40KSI+DQo8ZyBpZD0idGI0Ij4NCjxnIGlkPSJ0YjEiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSIyIj4NCjxwYXRoIGlkPSJ0YnAxIiBkPSJNMCwxSDI2TTEsMTBWNUg5VjlIMTdWNUgxMk00LDlINk0yNiw5SDIxVjVIMjlNMjksMFY5SDM3VjBNMzMsMFY5IiB0cmFuc2Zvcm09InNjYWxlKDEuNCkiLz4NCjxwYXRoIGlkPSJ0YnAyIiBkPSJNMCw3SDlNMTAsN0gxOSIgdHJhbnNmb3JtPSJzY2FsZSgyLjgpIi8+DQo8dXNlIHhsaW5rOmhyZWY9IiN0YnAyIiB5PSIxMjAiLz4NCjx1c2UgeGxpbms6aHJlZj0iI3RicDEiIHk9IjE0NS4yIi8+DQo8L2c+DQo8ZyBpZD0idGIzIj4NCjx1c2UgeGxpbms6aHJlZj0iI3RiMSIgeD0iNTYiLz4NCjx1c2UgeGxpbms6aHJlZj0iI3RiMSIgeD0iMTEyIi8+DQo8dXNlIHhsaW5rOmhyZWY9IiN0YjEiIHg9IjE2OCIvPg0KPC9nPg0KPC9nPg0KPHVzZSB4bGluazpocmVmPSIjdGIzIiB4PSIxNjgiLz4NCjx1c2UgeGxpbms6aHJlZj0iI3RiNCIgeD0iMzkyIi8+DQo8L2c+DQo8ZyBmaWxsPSIjZGEwMDAwIiB0cmFuc2Zvcm09Im1hdHJpeCg0NSwwLDAsNDUsMzE1LDE4MCkiPg0KPGcgaWQ9ImVtYmxlbV9oYWxmIj4NCjxwYXRoIGQ9Ik0gMS4wMTU2NzksLTAuMDE1NTYgQSAwLjc3NTI4MjM3LDAuNzc1Mjg2MiAwIDAgMSAwLjYwMTk5MDExLDAuNjcwNTIwNjYgMS4wMDQwNjk5LDEuMDA0MDc0OSAwIDAgMCAwLjQ0NDM1MDM1LC0wLjc0MDY3ODE4IHEgLTAuMDIyMTUxOCwtMC4wMTc3MDA1IC0wLjA0NTI3NjcsLTAuMDM0MTI4OCBBIDAuNzc1NzU5MjYsMC43NzU3NjMxIDAgMCAxIDEuMDE1Njc5LC0wLjAxNTU2IFoiLz4NCjxwYXRoIGQ9Im0gMC42NTU5MDE0NCwtMC4wNDY4MzgzNyBhIDAuOTI2ODkwMTMsMC45MjY4OTQ3MiAwIDAgMSAtMS4yMTMwMTMyMSwwLjg4MTA1OTgzIHEgMC4wMjQ1MTk4LDAuMDAxMTggMC4wNDkyNzQ5LDAuMDAxMTc4IGEgMS4wMTU4NzU5LDEuMDE1ODgwOSAwIDAgMCAwLjg0MTgzOTI1LC0xLjU4NDE5NDEzIDAuOTI0MjMzNDYsMC45MjQyMzgwNCAwIDAgMSAwLjMyMTg5OTA2LDAuNzAxOTU2MyB6Ii8+DQo8cGF0aCBkPSJNIDAuMjYxNTQ0MzcsLTAuOTQzOTMwNzIgQSAwLjE0MTU0MDY1LDAuMTQxNTQxMzUgMCAwIDEgMS43Mjk5NDc2ZS02LC0wLjg2ODg3NzkxIEwgLTAuMDE3MDcyNDksLTAuODg2MDI5MTEgMS43Mjk5NDc2ZS02LC0wLjk2OTMxNDYyIEEgMC4xMzIxNDkxLDAuMTMyMTQ5NzUgMCAwIDAgMC4yNDk4MzQ4MiwtMS4wMDAyMDAxIGEgMC4xNDAyMTk5OSwwLjE0MDIyMDY4IDAgMCAxIDAuMDExNzA5NiwwLjA1NjI2OTQgeiIvPg0KPHBhdGggZD0iTSAwLjExOTkyNzI3LC0wLjcxNDQ1MTE3IEEgMC4zMTQ3NTI4NiwwLjMxNDc1NDQyIDAgMCAxIDEuMjg1NTAzMmUtNiwtMC44MTAyNTE2MyBMIC0wLjA1MDY4NzYsLTAuMDE2NDI1NTYgMS4yODU1MDMyZS02LDEuMDAwMTk5OCAwLjA3ODgyNTcyLDAuODkxNjY4NjIgMC4wODkxOTk1LDAuNjQxNDQxODYgMC4wOTk5NjU5NCwwLjM4MDkxOTcgbCAwLjAwMTQxNTYsLTAuMDMzNDAwMiA0LjcxMTFlLTQsLTAuMDEyNDE3MiAwLjAwMjI3OSwtMC4wNTQxNDc0IDAuMDA2NzU4LC0wLjE2NDAxNDggMC4wMDU1MDEsLTAuMTMyNDIyODYgMC4wMDE1NzEsLTAuMDM4MjcyNjMgMC4wMDIwNDIsLTAuMDQ4NzI1MzUgViAtMC43MTQ0NTExNyBaIE0gMS4yODU1MDMyZS02LC0wLjU0OTY1MDM3IDkuMDE3NDM4M2UtNSwtMC41NDk0OTQ4MSAxLjI4NTUwMzJlLTYsLTAuNTQ5MzM5MjUgWiBtIDAsMC44NjQ0Nzc1MyBWIDAuMzE0NTkxNiBMIDMuOTQ2MTg4ZS00LDAuMzE0NjgwNDkgWiIvPg0KPC9nPg0KPHVzZSB4bGluazpocmVmPSIjZW1ibGVtX2hhbGYiIHRyYW5zZm9ybT0ic2NhbGUoLTEsMSkiLz4NCjwvZz4NCjwvc3ZnPg=='
+
+const themes=[['OX 퀴즈',50,10],['빈칸 퀴즈',10,10],['사상가 (중)',0,5],['넌센스',20,10],['국기',40,10],['사상가 (상)',5,5],['국제협약',30,5],['기회비용',35,5]],main=document.querySelector('main'),stage=document.querySelector('section'),nav=document.querySelector('nav'),pic=new Image()
 const spread=document.querySelector('#spread')
 const cuts=[[70,553,890],[30,1057,1430],[55,535,1198],[23,1220,1520],[25,641,1565],[20,1063,1552],[20,508,1633],[24,682,1554],[32,582,1376],[12,948,1709]]
 function columns(k){
@@ -86,36 +163,24 @@ function columns(k){
 let t,q
 const landing=document.querySelector('#landing'),picker=document.querySelector('#picker')
 
-
-
-
-
-
-
-
-
 function full(){if(document.fullscreenElement)document.exitFullscreen();else if(document.documentElement.requestFullscreen)document.documentElement.requestFullscreen();else alert('브라우저의 전체 화면 기능을 이용해 주세요.')}
-
-
-
-
-
 
 function titleScreen(){scoreBox.close();stage.hidden=true;main.hidden=true;landing.hidden=false}
 function home(){scoreBox.close();stage.hidden=true;landing.hidden=true;main.hidden=false;}
-function nextQuestion(){
- if(!stage.hidden)show(t,(q+1)%themes[t][2])
+function nextQuestion(delta=1){
+ if(!stage.hidden)show(t,(q+delta+themes[t][2])%themes[t][2])
 }
 const rand=document.querySelector('#randomPick'),openPick=document.querySelector('#openPick')
 let timer
-picker.addEventListener('close',()=>{if(!picker.open)clearTimeout(timer)})
+picker.addEventListener('close',()=>{if(!picker.open){clearTimeout(timer);if(!stage.hidden)tint(t)}})
 function pick(i){
  clearTimeout(timer)
  openPick.hidden=true
  rand.disabled=false
  rand.textContent='랜덤으로 한 문제'
 
- home()
+ scoreBox.close()
+ tint(i)
  const [name,start,n]=themes[i]
  document.querySelector('#pickTitle').textContent=name+' · 문제 선택'
  nav.replaceChildren()
@@ -155,33 +220,49 @@ function pick(i){
  picker.showModal()
 }
 
-
-
-
-
-
-
-
-
 function show(i,j){
  let [name,start,n]=themes[i];if(!Number.isInteger(j)||j<0||j>=n)return
  picker.close(); t=i;q=j;landing.hidden=true;main.hidden=true;stage.hidden=false
 
-
-
  let number=k=>k+1+(start===5?5:0)
- document.querySelector('#topic').textContent=name+' · '+number(j)+'번'+(start===10||start===50?(j<5?' (중)':' (상)'):'')
-
- pic.className='';pic.alt=name+' '+number(j)+'번';pic.src=String(start+j).padStart(2,'0')+'.webp';columns(start+j);setupOX();pic.parentNode.scrollTo(0,0)
-
-
-
-
-
-
-
-
+ tint(i)
+ scoreBox.close()
+ const level=i===0||i===1?(j<5?' (중)':' (상)'):''
+ document.querySelector('#topic').textContent=(i<5?'낚시 기회':'모찌')+'  /  '+name+level+'  ·  '+number(j)+'번'
+ const k=start+j
+ const panel=document.querySelector('#panel')
+ panel.hidden=k<10
+ panel.replaceChildren()
+ if(k<10)pic.src=assets[k]
+ columns(k)
+ reveal.hidden=!keys[t]
+ scoreBox.classList.toggle('blank',!!keys[t])
+ answers.hidden=k>=10
+ if(k>=10){
+  const row=i===4?['어느 나라의 국기일까요?']:data[i===0?j:i===1?10+j:i===3?20+j:k].split('|')
+  const [question,note]=row[0].split('~')
+  let h=document.createElement('h2')
+  h.innerHTML=question.replace(/\[([0-9 ]+)\]/g,(_,a)=>'<span class="gap">'+a.split(' ').map(n=>'▢'.repeat(+n)).join(' ')+'</span>').replace('옳지 않은','<u>옳지 않은</u>')
+  panel.className=i===4?'flag':i>=6?'multiple':question.length>60?'long':''
+  panel.append(h)
+  if(note){const p=document.createElement('p');p.textContent=note;panel.append(p)}
+  if(i===4){
+   const wrap=document.createElement('div'),im=new Image()
+   if(k===43)wrap.className='iran';im.src=assets[k];im.alt='국기 문제 '+number(j);wrap.append(im);panel.append(wrap)
+  }
+  if(i===0||i>=6){
+   const wrap=document.createElement('div');wrap.className=i===0?'ox':'options'
+   ;(i===0?['O','X']:row.slice(1)).forEach((v,a)=>{
+    const b=document.createElement('button')
+    b.innerHTML=i===0?v:'<span>'+numbers[a]+'</span>'+v
+    b.onclick=()=>choose(i===0?v:String(a+1));wrap.append(b)
+   })
+   panel.append(wrap)
+  }
+ }
+ document.querySelector('figure').scrollTo(0,0)
 }
+function tint(i){document.body.classList.toggle('pink',i>=5)}
 const themeCards=themes.map(([name,start,n],i)=>{
  let el=document.createElement('button')
  el.innerHTML='<small>'+n+'문제</small>'+name
@@ -190,7 +271,7 @@ const themeCards=themes.map(([name,start,n],i)=>{
  return el
 })
 
-const boardEl=document.querySelector('#board'),scoreBox=document.querySelector('#score'),answers=document.querySelector('#answers')
+const scoreBox=document.querySelector('#score'),answers=document.querySelector('#answers')
 const numbers='①②③④⑤'
 for(let i=1;i<=5;i++){
  const b=document.createElement('button')
@@ -198,7 +279,7 @@ for(let i=1;i<=5;i++){
  b.onclick=()=>choose(String(i));answers.append(b)
 }
 const blankKey=["인구과잉", "자유방임주의", "사회복지제도", "공동체주의", "사회적 소수자", "사회적 자본", "이성", "공간적", "사회 구조", "감정"]
-const keys={1:blankKey,3:['분당','소보로','문어','인도','최저임금','스페이스바','USB','반포동','소송','유해진'],4:['아르헨티나','남아프리카 공화국','인도','북한','방글라데시','네팔','몽골','싱가포르','브라질','카타르']}
+const keys={1:blankKey,3:['분당','소보로','문어','인도','최저임금','스페이스바','USB','반포동','소송','유해진'],4:['아르헨티나','남아프리카 공화국','인도','이란','방글라데시','네팔','몽골','싱가포르','브라질','카타르']}
 const reveal=document.querySelector('#reveal')
 reveal.onclick=()=>{
  if(!keys[t]||stage.hidden||scoreBox.open)return
@@ -208,26 +289,13 @@ reveal.onclick=()=>{
  scoreBox.showModal()
  scoreBox.querySelector('.finish').focus()
 }
-function setupOX(){
- reveal.hidden=!keys[t]
- scoreBox.classList.toggle('blank',!!keys[t])
- scoreBox.close()
- answers.hidden=t===0||!!keys[t];answers.lastElementChild.hidden=t>=6
- boardEl.hidden=t!==0
- boardEl.className=''
- pic.parentNode.classList.toggle('play',t===0)
- if(t===0){
-  pic.hidden=true
-  boardEl.firstElementChild.alt=pic.alt
-  boardEl.firstElementChild.src=pic.src
- }
-}
 function choose(value){
  if(stage.hidden||scoreBox.open)return
  const ox=t===0
- if(ox?!/^[OX]$/.test(value):answers.hidden||(t>=6&&value==="5")||!(/^[1-5]$/).test(value))return
+ if(ox?!/^[OX]$/.test(value):(answers.hidden&&t<6)||(t>=6&&value==="5")||!(/^[1-5]$/).test(value))return
  const answer=ox?'OXXOOXXXOO'[q]:t>=6?'2334432324'[themes[t][1]-30+q]:'4422354331'[themes[t][1]+q],ok=value===answer
  const mark=document.querySelector('#mark'),label=x=>ox?x:numbers[Number(x)-1]
+ mark.classList.toggle('wrong',!ok)
  mark.textContent=ok?'O':'X'
  mark.style.color=ok?'#76fbd0':'#ff889b'
  document.querySelector('#verdict').textContent=ok?'정답입니다!':'오답입니다'
@@ -238,10 +306,10 @@ function choose(value){
 }
 scoreBox.addEventListener('cancel',e=>e.preventDefault())
 onkeydown=e=>{
- if(stage.hidden||e.ctrlKey||e.metaKey||e.altKey||e.repeat)return
+ if(picker.open||stage.hidden||e.ctrlKey||e.metaKey||e.altKey||e.repeat)return
  if(/^[ox1-5]$/i.test(e.key))choose(e.key.toUpperCase())
 
-
+ if(e.key==='ArrowLeft'){e.preventDefault();nextQuestion(-1)}
  if(e.key==='ArrowRight'){e.preventDefault();nextQuestion()}
  if(e.key==='Home'||e.key==='h')home()
 }
