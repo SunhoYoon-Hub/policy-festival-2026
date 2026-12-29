@@ -346,7 +346,9 @@ main .menuIcon{width:1.7em;height:1.45em;vertical-align:-.3em;margin-right:.28em
 @keyframes jump{0%{transform:translate(-28px,12px) rotate(-24deg)}50%{transform:translateY(-14px) rotate(12deg)}}
 @keyframes bounce{0%{transform:translateY(-35px)}46%{transform:scale(1.14,.8)}72%{transform:translateY(-9px) scale(.95,1.06)}}
 @media(prefers-reduced-motion:no-preference){
-#landing:not([hidden]),main:not([hidden]),dialog[open],section:not([hidden]){animation:arrive .18s ease-out}
+#landing:not([hidden]),main:not([hidden]),dialog[open]{animation:arrive .18s ease-out}
+@keyframes questionFade{from{opacity:.25}}
+section:not([hidden]){animation:questionFade .18s ease-out}
 button:active:not(:disabled){scale:.97}
 #score[open] #mark:not(:empty){animation:pop .36s ease-out}
 #score[open] #mark.wrong{animation:shake .35s ease}
