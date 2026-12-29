@@ -24,9 +24,21 @@ figure.play{container-type:size}
 #feedback output{font-size:clamp(18px,2vw,26px);font-weight:800}
 #feedback button{padding:8px 12px}
 @media(max-width:700px){#board button{height:18%;top:52%}}
+
+#answers:not([hidden]){display:flex;justify-content:center;gap:clamp(5px,1vw,15px);align-items:center}
+#answers button{background:#ecf4ff;color:#15264a;font:700 clamp(23px,4vh,38px) system-ui;padding:0;width:clamp(43px,7vw,90px);height:clamp(42px,7vh,68px)}
+#answers button:hover{background:#90f0df}
+#score{background:#10203a;color:white;border:1px solid #637796;border-radius:26px;text-align:center;padding:clamp(14px,3vh,36px);width:min(470px,94vw);max-height:94dvh}
+#score::backdrop{background:#020a1ccd}
+#mark{display:block;font:900 min(34vh,52vw)/1 Arial}
+#score h2{margin:1vh 0;font-size:clamp(22px,4vh,36px)}
+#score p{margin:1vh 0 3vh;font-size:clamp(18px,3vh,26px)}
+#score button{padding:11px 14px;margin:3px}
+#advance{background:#a9f1e6;color:#102e41}
+@media(max-height:480px){#mark{font-size:26vh}#score button{padding:7px}}
 </style>
 <main><header><b>정책제안부　/　축제 퀴즈</b><button onclick="full()">전체 화면</button></header><h1>돌려돌려 정책판</h1><h2>🎣 낚시 <small>5개 테마 · 45문제</small></h2><article></article><h2>🍡 모찌 <small>3개 테마 · 15문제</small></h2><article></article></main>
-<section hidden><header><button onclick="home()">← 홈</button><b id=topic></b><button onclick="t===0?boardEl.classList.toggle('big'):(pic.hidden?spread:pic).click()">확대/축소</button><button onclick="full()">전체 화면</button></header><figure><img id=pic onclick="this.classList.toggle('zoom')"><div id="spread" hidden></div><div id="board" hidden><img alt=""><button aria-label="O 선택" onclick="choose('O')"></button><button aria-label="X 선택" onclick="choose('X')"></button></div></figure><div id="feedback" hidden><output aria-live="polite"></output><button onclick="clearOX()">다시 풀기</button></div><nav></nav></section>
+<section hidden><header><button onclick="home()">← 홈</button><b id=topic></b><button onclick="t===0?boardEl.classList.toggle('big'):(pic.hidden?spread:pic).click()">확대/축소</button><button onclick="full()">전체 화면</button></header><figure><img id=pic onclick="this.classList.toggle('zoom')"><div id="spread" hidden></div><div id="board" hidden><img alt=""><button aria-label="O 선택" onclick="choose('O')"></button><button aria-label="X 선택" onclick="choose('X')"></button></div></figure><div id="answers" hidden aria-label="선지 선택"></div><dialog id="score" aria-labelledby="verdict"><span id="mark" aria-hidden="true"></span><h2 id="verdict"></h2><p id="detail"></p><button onclick="home()">홈</button><button onclick="scoreBox.close()">다시 풀기</button><button id="advance" onclick="show(t,q+1)">다음 문제</button></dialog><nav></nav></section>
 <script>
 const themes=[['OX 퀴즈',50,10],['빈칸 퀴즈',10,10],['사상가 (중)',0,5],['넌센스',20,10],['국기',40,10],['사상가 (상)',5,5],['국제협약',30,5],['기회비용',35,5]],main=document.querySelector('main'),stage=document.querySelector('section'),nav=document.querySelector('nav'),pic=document.querySelector('img')
 const spread=document.querySelector('#spread')
@@ -44,7 +56,7 @@ function columns(k){
 }
 let t,q
 function full(){if(document.fullscreenElement)document.exitFullscreen();else if(document.documentElement.requestFullscreen)document.documentElement.requestFullscreen();else alert('브라우저의 전체 화면 기능을 이용해 주세요.')}
-function home(){stage.hidden=true;main.hidden=false}
+function home(){scoreBox.close();stage.hidden=true;main.hidden=false}
 function show(i,j=0){
 let [name,start,n]=themes[i];if(j<0||j>=n)return;t=i;q=j;main.hidden=true;stage.hidden=false
 let number=k=>k+1+(start===5?5:0)
@@ -55,14 +67,16 @@ function btn(label,k){let el=document.createElement('button');el.textContent=lab
 btn('이전',j-1);for(let k=0;k<n;k++)btn(number(k),k);btn('다음',j+1)
 }
 themes.forEach(([name,start,n],i)=>{let el=document.createElement('button');el.innerHTML='<small>'+n+'문제 <span>↗</span></small>'+name;el.onclick=()=>show(i);document.querySelectorAll('article')[+(i>=5)].append(el)})
-const boardEl=document.querySelector('#board'),feedbackEl=document.querySelector('#feedback'),choices=boardEl.querySelectorAll('button')
-function clearOX(){
- feedbackEl.hidden=true
- feedbackEl.firstElementChild.textContent=''
- choices.forEach(b=>{b.disabled=false;b.className=''})
+const boardEl=document.querySelector('#board'),scoreBox=document.querySelector('#score'),answers=document.querySelector('#answers')
+const numbers='①②③④⑤'
+for(let i=1;i<=5;i++){
+ const b=document.createElement('button')
+ b.textContent=numbers[i-1];b.setAttribute('aria-label',i+'번 선택')
+ b.onclick=()=>choose(String(i));answers.append(b)
 }
 function setupOX(){
- clearOX()
+ scoreBox.close()
+ answers.hidden=themes[t][1]>=10
  boardEl.hidden=t!==0
  boardEl.className=''
  pic.parentNode.classList.toggle('play',t===0)
@@ -73,13 +87,25 @@ function setupOX(){
  }
 }
 function choose(value){
- if(t!==0||stage.hidden||!feedbackEl.hidden)return
- const answer='OXXOOXXXOO'[q],ok=value===answer
- choices.forEach((b,i)=>{b.disabled=true;b.className='OX'[i]===answer?'yes':'OX'[i]===value?'no':''})
- const result=feedbackEl.firstElementChild
- result.style.color=ok?'#79fbd0':'#ffb3c0'
- result.textContent=ok?'정답입니다!  '+answer:'아쉬워요!  정답은 '+answer
- feedbackEl.hidden=false
+ if(stage.hidden||scoreBox.open)return
+ const ox=t===0
+ if(ox?!/^[OX]$/.test(value):answers.hidden||!(/^[1-5]$/).test(value))return
+ const answer=ox?'OXXOOXXXOO'[q]:'4422354331'[themes[t][1]+q],ok=value===answer
+ const mark=document.querySelector('#mark'),label=x=>ox?x:numbers[Number(x)-1]
+ mark.textContent=ok?'O':'X'
+ mark.style.color=ok?'#76fbd0':'#ff889b'
+ document.querySelector('#verdict').textContent=ok?'정답입니다!':'오답입니다'
+ document.querySelector('#detail').textContent='내 선택 '+label(value)+'　·　정답 '+label(answer)
+ document.querySelector('#advance').hidden=q===themes[t][2]-1
+ scoreBox.showModal()
+ document.querySelector('#verdict').tabIndex=-1
+ document.querySelector('#verdict').focus()
 }
-onkeydown=e=>{if(stage.hidden)return;if(!e.ctrlKey&&!e.metaKey&&!e.altKey&&/^[ox]$/i.test(e.key))choose(e.key.toUpperCase());if(e.key==='ArrowRight')show(t,q+1);if(e.key==='ArrowLeft')show(t,q-1);if(e.key==='Home'||e.key==='h')home()}
+onkeydown=e=>{
+ if(stage.hidden||e.ctrlKey||e.metaKey||e.altKey||e.repeat)return
+ if(/^[ox1-5]$/i.test(e.key))choose(e.key.toUpperCase())
+ if(e.key==='ArrowRight')show(t,q+1)
+ if(e.key==='ArrowLeft')show(t,q-1)
+ if(e.key==='Home'||e.key==='h')home()
+}
 </script></html>
