@@ -769,10 +769,16 @@ for(const start of [0,5]){
 <div class="scales" role="group" aria-label="화면 배율"><button>100%</button><button>125%</button><button>150%</button></div>
 <button onclick="prefsBox.close();openTimes()">타이머 설정</button>
 <button onclick="prefsBox.close();titleScreen()">처음으로</button>
-<button onclick="prefsBox.close();full()">전체 화면</button>
+<button id="fullToggle" onclick="prefsBox.close();full()">전체 화면</button>
 </dialog>
 <script>
 const prefsBox=document.querySelector('#prefs'),sizes=[...prefsBox.querySelectorAll('.scales button')]
+function syncFullLabel(){
+ document.querySelector('#fullToggle').textContent=document.fullscreenElement?'전체 화면 해제':'전체 화면'
+}
+document.addEventListener('fullscreenchange',syncFullLabel)
+document.querySelector('#preferences').addEventListener('click',syncFullLabel)
+syncFullLabel()
 function setSize(percent){
  if(![100,125,150].includes(percent))percent=100
  document.body.style.setProperty('--mag',percent/100)
@@ -786,4 +792,10 @@ sizes.forEach(b=>b.onclick=()=>{
 })
 try{setSize(Number(localStorage.getItem('quiz-size')))}catch{setSize(100)}
 </script>
-</html>
+<style>
+@media screen{
+ body.enlarged main article:first-of-type{grid-template-columns:repeat(5,minmax(0,1fr));container-type:inline-size;gap:min(1.2vw,14px)}
+ body.enlarged main article:first-of-type button{min-width:0;padding-inline:min(1.45cqw,20px);font-size:clamp(12px,2.85cqw,27px);word-break:keep-all}
+ body.enlarged main article:first-of-type button small{font-size:clamp(10px,2cqw,14px)}
+}
+</style></html>
