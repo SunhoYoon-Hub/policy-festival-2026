@@ -461,7 +461,7 @@ section.covered>:not(header){visibility:hidden}
 <dialog id="cfg" aria-labelledby="cfgTitle"><form>
 <div class="pad"><h2 id="cfgTitle">타이머 설정</h2></div>
 <div class="pad scroll"><div id="cfgRows"></div></div>
-<div class="pad actions"><button type="button" id="clearTimes">초기화</button><button type="button" onclick="cfgBox.close()">취소</button><button>저장</button></div>
+<div class="pad actions"><button type="button" id="clearTimes">초기화</button><button type="button" id="cancelTime">취소</button><button>저장</button></div>
 </form></dialog>
 <dialog id="gate" aria-labelledby="gateTitle"><strong></strong><h2 id="gateTitle"></h2><p></p><div class="actions"></div></dialog>
 <script>
@@ -473,9 +473,18 @@ function timeAt(d,i,j,k){
  return d[i+'-'+j]?.[k]??d['t'+i]?.[k]??d.all?.[k]??0
 }
 function renderTimes(saved){
- const d=JSON.parse(JSON.stringify(saved)),root=document.querySelector('#cfgRows')
+ let selected=-1,before,offset=0,expanded=false
+ const clone=x=>JSON.parse(JSON.stringify(x))
+ let d=clone(saved),root=document.querySelector('#cfgRows')
  d.all??=[0,0];d.mode??='auto';d.starts??={}
  function page(i=-1){
+  if(i>=0&&selected<0){
+   before=clone(d);offset=root.parentElement.scrollTop
+   expanded=root.querySelector(':scope > details').open
+  }
+  selected=i
+  cfgBox.querySelector('.actions button:last-child').textContent=i<0?'완료':'저장'
+  document.querySelector('#clearTimes').textContent=i<0?'초기화':'테마 초기화'
   const global=i<0,key=global?'all':'t'+i
   root.replaceChildren()
   document.querySelector('#cfgTitle').textContent=global?'타이머 설정':themes[i][0]
@@ -487,7 +496,7 @@ function renderTimes(saved){
   function btn(parent,text,action,cls=''){
    const e=node(parent,'button',text,cls);e.type='button';e.onclick=action;return e
   }
-  if(!global)btn(root,'‹ 전체 설정으로',()=>page(),'back')
+  if(!global)btn(root,'‹ 전체 설정으로',cancelEdit,'back')
   const updates=[]
   function field(parent,j,k,label){
    const id=j<0?key:i+'-'+j,box=node(parent,'div','','timeRow')
@@ -559,16 +568,32 @@ function renderTimes(saved){
   }
   function sync(){updates.forEach(f=>f())}
   sync()
+  if(global){
+   extra.open=expanded
+   root.parentElement.scrollTop=offset
+  }
+ }
+ function cancelEdit(){
+  if(selected<0){cfgBox.close();return}
+  d=before;page()
+ }
+ document.querySelector('#cancelTime').onclick=cancelEdit
+ cfgBox.oncancel=e=>{e.preventDefault();cancelEdit()}
+ document.querySelector('#clearTimes').onclick=()=>{
+  if(selected<0){renderTimes({});return}
+  delete d['t'+selected];delete d.starts[selected]
+  for(let j=0;j<themes[selected][2];j++)delete d[selected+'-'+j]
+  page(selected)
  }
  page()
  cfgBox.querySelector('form').onsubmit=e=>{
-  e.preventDefault();limits=d
+  e.preventDefault();limits=clone(d)
   try{localStorage.setItem(clockKey,JSON.stringify(d))}catch{alert('현재 창에서만 적용돼요.')}
-  cfgBox.close()
+  if(selected>=0)page();else cfgBox.close()
  }
 }
 function openTimes(){renderTimes(limits);cfgBox.showModal();cfgBox.querySelector('.scroll').scrollTop=0}
-document.querySelector('#clearTimes').onclick=()=>renderTimes({})
+
 let run=null
 function resetClock(){
  clearInterval(run?.id);run=null;gateBox.close();watchBtn.hidden=true;stage.classList.remove('covered')
