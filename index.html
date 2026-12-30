@@ -115,8 +115,8 @@ body.soft.pink{--accent:var(--mochi);--dark:var(--mochiink);--light:var(--mochi)
 @media(max-width:560px){#landing .styles{right:50%;transform:translateX(50%)}.styles button{white-space:nowrap}main header b{font-size:12px}main header .styles{margin-top:5px}main h2 small{display:block;margin-top:3px}}
 </style>
 <style>#reward,#judge{margin:14px auto 22px;padding:14px;border-radius:16px;background:color-mix(in srgb,var(--accent) 24%,transparent);font-weight:700}#reward{font-size:24px}#reward small{display:block;font-size:16px;font-weight:500;margin-top:7px;word-break:keep-all}#score #judge button{margin-top:10px}#judge button:first-of-type{background:var(--accent);color:#10213c}</style><div id="landing"><div class="styles" role="group" aria-label="화면 색상"></div><div class="intro"><div class="eyebrow">정책제안반 · 축제 퀴즈</div><h1>돌려돌려 정책판</h1><div class="line"></div><p>퀴즈도 풀고, 상품도 받고!</p><button id="enter" onclick="home()">들어가기</button></div></div>
-<main hidden><header><b>정책제안반 · 축제 퀴즈</b><div class="styles" role="group" aria-label="화면 색상"></div><button onclick="titleScreen()">처음으로</button><button onclick="full()">전체 화면</button></header><h1>돌려돌려 정책판</h1><h2>낚시 기회 <small>5개 테마 · 45문제</small></h2><article></article><h2>모찌 <small>3개 테마 · 15문제</small></h2><article></article></main>
-<section hidden><header><button onclick="home()">← 메인으로</button><b id=topic></b><button onclick="pick(t)">문제 선택</button><button onclick="full()">전체 화면</button></header>
+<main hidden><header><b>정책제안반 · 축제 퀴즈</b><div class="styles" role="group" aria-label="화면 색상"></div><button onclick="openTimes()">타이머 설정</button><button onclick="titleScreen()">처음으로</button><button onclick="full()">전체 화면</button></header><h1>돌려돌려 정책판</h1><h2>낚시 기회 <small>5개 테마 · 45문제</small></h2><article></article><h2>모찌 <small>3개 테마 · 15문제</small></h2><article></article></main>
+<section hidden><header><button onclick="home()">← 메인으로</button><b id=topic></b><button id="watch" hidden aria-label="타이머 일시정지"></button><button onclick="pick(t)">문제 선택</button><button onclick="full()">전체 화면</button></header>
 <figure><div id="spread" hidden></div><div id="panel"></div></figure>
 <div id=answers hidden aria-label="선지 선택"></div><footer><button onclick="nextQuestion(-1)">← 이전 문제</button><button id=reveal>정답 확인</button><button class=nextQ onclick="nextQuestion()">다음 문제 →</button></footer><dialog id="score" aria-labelledby="verdict"><span id="mark" aria-hidden="true"></span><h2 id="verdict"></h2><p id="detail"></p><div id="reward" hidden aria-live="polite"></div><div id="judge" hidden>진행자 판정<br><button onclick="judgeAnswer(true)">정답 처리</button><button onclick="judgeAnswer(false)">오답 처리</button></div><button class="finish" onclick="home()">메인으로</button><button id="advance" onclick="pick(t)">문제 선택</button><button class="nextQ" onclick="nextQuestion()">다음 문제 →</button></dialog></section><dialog id="picker" aria-labelledby="pickTitle"><header><h2 id="pickTitle"></h2><button onclick="document.querySelector('#picker').close()">닫기</button></header><nav></nav><button hidden id="openPick" aria-live="polite"></button><button id="randomPick">랜덤으로 한 문제</button></dialog>
 <script>
@@ -166,7 +166,7 @@ const landing=document.querySelector('#landing'),picker=document.querySelector('
 function full(){if(document.fullscreenElement)document.exitFullscreen();else if(document.documentElement.requestFullscreen)document.documentElement.requestFullscreen();else alert('브라우저의 전체 화면 기능을 이용해 주세요.')}
 
 function titleScreen(){scoreBox.close();stage.hidden=true;main.hidden=true;landing.hidden=false}
-function home(){scoreBox.close();stage.hidden=true;landing.hidden=true;main.hidden=false;}
+function home(){resetClock();scoreBox.close();stage.hidden=true;landing.hidden=true;main.hidden=false;}
 function nextQuestion(delta=1){
  if(!stage.hidden)show(t,(q+delta+themes[t][2])%themes[t][2])
 }
@@ -174,6 +174,8 @@ const rand=document.querySelector('#randomPick'),openPick=document.querySelector
 let timer
 picker.addEventListener('close',()=>{if(!picker.open){clearTimeout(timer);if(!stage.hidden)tint(t)}})
 function pick(i){
+ if(scoreBox.open||run?.state==='end'||run?.state==='loading')home()
+ else if(run?.state==='play')pauseClock()
  clearTimeout(timer)
  openPick.hidden=true
  rand.disabled=false
@@ -262,6 +264,7 @@ function show(i,j){
   }
  }
  document.querySelector('figure').scrollTo(0,0)
+ prepareClock()
 }
 function tint(i){document.body.classList.toggle('pink',i>=5)}
 const themeCards=themes.map(([name,start,n],i)=>{
@@ -301,6 +304,7 @@ function judgeAnswer(ok){
 }
 reveal.onclick=()=>{
  if(!keys[t]||stage.hidden||scoreBox.open)return
+ if(!stopForAnswer())return
  rewardState(null)
  document.querySelector('#mark').textContent=''
  document.querySelector('#verdict').textContent=keys[t][q]
@@ -312,6 +316,7 @@ function choose(value){
  if(stage.hidden||scoreBox.open)return
  const ox=t===0
  if(ox?!/^[OX]$/.test(value):(answers.hidden&&t<6)||(t>=6&&value==="5")||!(/^[1-5]$/).test(value))return
+ if(!stopForAnswer())return
  const answer=ox?'OXXOOXXXOO'[q]:t>=6?'2334432324'[themes[t][1]-30+q]:'4422354331'[themes[t][1]+q],ok=value===answer
  const mark=document.querySelector('#mark'),label=x=>ox?x:numbers[Number(x)-1]
  rewardState(ok)
@@ -326,6 +331,7 @@ function choose(value){
 }
 scoreBox.addEventListener('cancel',e=>e.preventDefault())
 onkeydown=e=>{
+ if(gateBox.open||cfgBox.open||scoreBox.open)return
  if(picker.open||stage.hidden||e.ctrlKey||e.metaKey||e.altKey||e.repeat)return
  if(/^[ox1-5]$/i.test(e.key))choose(e.key.toUpperCase())
 
@@ -413,4 +419,210 @@ function celebrate(){
  }
  requestAnimationFrame(draw)
 }
-</script></html>
+</script><style>
+#cfg,#gate{font:16px system-ui,sans-serif;color:#203453;background:#f8faff;border:none;border-radius:22px;padding:0;width:min(740px,96vw);max-width:96vw;max-height:92dvh;text-align:left;box-shadow:0 16px 65px #0003;--ink:#254e85;--tint:#e6effd}
+[data-style=pink] :is(#cfg,#gate){--ink:#903a60;--tint:#ffe3ed;background:#fff8fb}
+[data-style=cream] :is(#cfg,#gate){--ink:#775124;--tint:#ffebbf;background:#fffaf0}
+#cfg::backdrop{background:#07162bab}
+#cfg form{display:flex;flex-direction:column;max-height:91dvh}
+#cfg .pad{padding:16px 22px}
+#cfg .scroll{overflow:auto;overscroll-behavior:contain;padding-top:0}
+#cfg h2,#gate h2{margin:0;font-size:23px;color:var(--ink)}
+#cfg p,#gate p{margin:7px 0;font-size:14px;line-height:1.55;color:#52617b}
+#cfg summary{cursor:pointer;font-weight:750;padding:15px 0;color:var(--ink)}
+#cfg details{border-top:1px solid #8898ac44}
+#cfg details details{margin-left:8px}
+#cfg .line{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 0;border-top:1px solid #8898ac26}
+#cfg .line>strong{margin-right:auto}
+#cfg .global{padding:12px;background:var(--tint);border-radius:14px;margin:12px 0}
+#cfg select,#cfg input{font:inherit;color:#192e4a;border-radius:8px;background:white;border:1px solid #aab5c6;padding:8px 4px}
+#cfg input{width:43px;text-align:center;font-variant-numeric:tabular-nums}
+#cfg .pair{display:flex;gap:11px}
+#cfg label{display:block;font-size:13px;font-weight:650}
+#cfg label span{display:block;font-size:16px;margin-top:4px}
+#cfg .actions,#gate .actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+#cfg .actions{border-top:1px solid #8898ac44}
+#cfg button,#gate button{font:700 15px system-ui;border:none;background:var(--tint);color:var(--ink);padding:12px 16px;border-radius:12px}
+#cfg button:last-child,#gate button:last-child{color:white;background:var(--ink)}
+#cfg button:first-child{margin-right:auto}
+#cfg select:disabled,#cfg input:disabled{opacity:.62}
+#gate{width:min(430px,92vw);text-align:center;padding:32px 16px}
+#gate::backdrop{background:#0d1e38}
+.soft #gate::backdrop{background:var(--bg,#f3eff0)}
+#gate .actions{justify-content:center;margin-top:23px}
+#gate strong{font-size:50px;color:var(--ink);font-variant-numeric:tabular-nums}
+#watch{position:relative;font-variant-numeric:tabular-nums;white-space:nowrap;min-width:100px;overflow:hidden}
+#watch:after{content:'';position:absolute;bottom:0;left:0;background:currentColor;height:4px;width:100%;transform-origin:left;transform:scaleX(var(--left,1))}
+#watch.warn{color:#fff;background:#ae3448}
+section.covered>:not(header){visibility:hidden}
+@media(max-width:890px){section header #topic{width:100%;order:-1;text-align:center}section header{justify-content:center;gap:5px}section header button{padding:10px 8px;font-size:14px}}
+@media(max-width:560px){#cfg .pad{padding:12px}#cfg .pair{width:100%;justify-content:space-around}#cfg button{padding:10px}section header button{font-size:12px;padding:10px 5px}#watch{min-width:85px}}
+</style>
+<dialog id="cfg" aria-labelledby="cfgTitle"><form>
+<div class="pad"><h2 id="cfgTitle">타이머 설정</h2><p>분 : 초 단위로 입력해 주세요. 제한 시간 00:00은 무제한, 추가 시간 00:00은 사용 안 함이에요.</p></div>
+<div class="pad scroll"><label>시작 방식　<select id="startMode"><option value="auto">문제가 열리면 자동 시작</option><option value="manual">직접 시작 · 인쇄 시험지용</option></select></label>
+<div id="cfgRows"></div><p>직접 설정한 항목이 우선 적용돼요. 설정은 이 기기에만 저장돼요.</p></div>
+<div class="pad actions"><button type="button" id="clearTimes">초기화</button><button type="button" onclick="cfgBox.close()">취소</button><button>저장</button></div>
+</form></dialog>
+<dialog id="gate" aria-labelledby="gateTitle"><strong></strong><h2 id="gateTitle"></h2><p></p><div class="actions"></div></dialog>
+<script>
+const cfgBox=document.querySelector('#cfg'),gateBox=document.querySelector('#gate'),watchBtn=document.querySelector('#watch'),modeBox=document.querySelector('#startMode')
+const clockKey='policy-time-v1',padTime=n=>String(n).padStart(2,'0'),fmtTime=n=>padTime(Math.floor(n/60))+':'+padTime(n%60)
+let limits={}
+try{limits=JSON.parse(localStorage.getItem(clockKey))||{}}catch{}
+function renderTimes(saved){
+ modeBox.value=saved.mode||'auto'
+ const rows=new Map()
+ function row(key,title,parent){
+  let el=document.createElement('div')
+  el.className='line'+(parent?'':' global')
+  el.dataset.key=key
+  el.innerHTML='<strong>'+title+'</strong>'+(parent?'<select aria-label="'+title+' 적용 방식"><option value="same">'+(parent==='all'?'전체':'테마')+' 설정 따름</option><option value="own">직접 설정</option></select>':'')+'<div class="pair">'+['제한 시간','추가 시간'].map(name=>'<label>'+name+'<span>'+['분','초'].map(unit=>'<input aria-label="'+title+' '+name+' '+unit+'" inputmode="numeric" maxlength="2" pattern="[0-9]{1,2}" required>').join(' : ')+'</span></label>').join('')+'</div>'
+  let inputs=[...el.querySelectorAll('input')],select=el.querySelector('select')
+  function fill(values){inputs.forEach((x,i)=>x.value=padTime(values[i]))}
+  if(saved[key]){
+   if(select)select.value='own'
+   fill(saved[key].flatMap(n=>[Math.floor(n/60),n%60]))
+  }else fill([0,0,0,0])
+  const vals=()=>inputs.map(x=>Number(x.value)||0)
+  rows.set(key,{el,vals,update(){
+   let same=select?.value==='same'
+   if(same)fill(rows.get(parent).vals())
+   inputs.forEach(x=>x.disabled=same)
+  }})
+  if(select)select.onchange=sync
+  inputs.forEach((x,i)=>{
+   x.onfocus=()=>x.select()
+   x.oninput=()=>{x.value=x.value.replace(/\D/g,'');if(i%2&&+x.value>59)x.value='59';sync()}
+   x.onblur=()=>x.value=padTime(+x.value)
+  })
+  return el
+ }
+ function sync(){rows.forEach(r=>r.update())}
+ const root=document.querySelector('#cfgRows'),detail=document.createElement('details')
+ detail.innerHTML='<summary>세부 설정 · 테마 및 문제별</summary>'
+ root.replaceChildren(row('all','전체 설정'),detail)
+ themes.forEach(([name,start,n],i)=>{
+  let d=document.createElement('details')
+  d.innerHTML='<summary>'+name+' · '+n+'문제</summary>'
+  d.append(row('t'+i,'테마 전체','all'))
+  for(let j=0;j<n;j++)d.append(row(i+'-'+j,(j+1+(i===5?5:0))+'번','t'+i))
+  detail.append(d)
+ })
+ sync()
+ cfgBox.querySelector('form').onsubmit=e=>{
+  e.preventDefault()
+  let next={mode:modeBox.value}
+  rows.forEach(({el,vals},key)=>{
+   if(!el.querySelector('input').disabled){
+    const [m,s,a,b]=vals();next[key]=[60*m+s,60*a+b]
+   }
+  })
+  limits=next
+  try{localStorage.setItem(clockKey,JSON.stringify(next))}catch{alert('이 기기에 저장할 수 없어 현재 창에서만 적용돼요.')}
+  cfgBox.close()
+ }
+}
+function openTimes(){renderTimes(limits);cfgBox.showModal();cfgBox.querySelector('.scroll').scrollTop=0}
+document.querySelector('#clearTimes').onclick=()=>renderTimes({})
+let run=null
+function resetClock(){
+ clearInterval(run?.id);run=null;gateBox.close();watchBtn.hidden=true;stage.classList.remove('covered')
+}
+function curtain(title,desc,buttons){
+ stage.classList.add('covered')
+ gateBox.querySelector('strong').textContent=fmtTime(Math.ceil(run.left/1000))
+ gateBox.querySelector('h2').textContent=title
+ gateBox.querySelector('p').textContent=desc
+ gateBox.querySelector('.actions').replaceChildren(...buttons.map(([text,fn])=>{
+  let b=document.createElement('button');b.textContent=text;b.onclick=fn;return b
+ }))
+ if(!gateBox.open)gateBox.showModal()
+}
+gateBox.oncancel=e=>e.preventDefault()
+const exits=[['메인으로',home],['문제 선택',()=>pick(t)]]
+function paintTime(){
+ watchBtn.textContent=(run.extra?'추가 ':'')+fmtTime(Math.ceil(run.left/1000))+' Ⅱ'
+ watchBtn.style.setProperty('--left',run.left/run.total)
+ watchBtn.classList.toggle('warn',run.left<=10000)
+}
+function tick(){
+ if(run?.state!=='play')return
+ run.left=Math.max(0,run.end-performance.now())
+ paintTime()
+ if(run.left>0)return
+ clearInterval(run.id);run.state='end'
+ if(run.more&&!run.extra){
+  curtain('제한 시간이 끝났어요!','추가 시간은 한 번만 사용할 수 있어요.',[['종료',timeOver],['추가 '+fmtTime(run.more)+' 시작',()=>{run.extra=true;run.left=run.total=run.more*1000;startClock()}]])
+ }else timeOver()
+}
+function timeOver(){curtain('시간이 종료됐어요!','다음 기회에 다시 도전해 주세요.',exits)}
+function startClock(){
+ gateBox.close();stage.classList.remove('covered')
+ run.state='play';run.end=performance.now()+run.left
+ watchBtn.hidden=false;paintTime();run.id=setInterval(tick,100)
+}
+function pauseClock(){
+ tick()
+ if(run?.state!=='play')return
+ clearInterval(run.id);run.state='paused'
+ curtain('일시정지','남은 시간부터 이어서 풀 수 있어요.',[...exits,['계속하기',startClock]])
+}
+watchBtn.onclick=pauseClock
+function stopForAnswer(){
+ if(picker.open||gateBox.open)return false
+ if(!run)return true
+ tick()
+ if(run.state!=='play')return false
+ clearInterval(run.id);run.state='done';return true
+}
+async function prepareClock(){
+ resetClock()
+ const [n,more]=limits[t+'-'+q]||limits['t'+t]||limits.all||[0,0]
+ if(!n)return
+ const current=run={total:n*1000,left:n*1000,more,state:'loading'}
+ stage.classList.add('covered')
+ try{await Promise.all([...stage.querySelectorAll('figure img')].map(im=>im.decode()))}
+ catch{if(current===run){run.state='end';curtain('문제를 불러오지 못했어요.','연결을 확인해 주세요.',[...exits,['다시 시도',()=>show(t,q)]])}return}
+ if(current!==run)return
+ if(limits.mode==='manual'){
+  run.state='ready';curtain('준비되면 시작해 주세요.','시험지를 나눠 준 뒤 시작을 눌러 주세요.',[...exits,['시작',startClock]])
+ }else startClock()
+}
+</script>
+<style>
+#paper{display:none}
+#cfg .prints{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:16px}
+#cfg .prints button{font-size:14px;padding:9px 13px}
+@media print{
+ @page{size:A4 portrait;margin:8mm}
+ body.printSet{background:white!important;margin:0!important;overflow:visible!important;height:auto!important}
+ body.printSet>*:not(#paper){display:none!important}
+ body.printSet #paper{display:block}
+ #paper img{display:block;width:100%;height:278mm;object-fit:contain;break-inside:avoid;break-after:page}
+ #paper img:last-child{break-after:auto}
+}
+</style>
+<div id="paper"></div>
+<script>
+const printTools=document.createElement('div')
+printTools.className='prints'
+printTools.innerHTML='<strong>사상가 시험지 인쇄</strong>'
+cfgBox.querySelector('.scroll').append(printTools)
+const paperSet=document.querySelector('#paper')
+window.addEventListener('afterprint',()=>document.body.classList.remove('printSet'))
+for(const start of [0,5]){
+ const btn=document.createElement('button')
+ btn.type='button';btn.textContent=start?'상 · 6~10번':'중 · 1~5번'
+ btn.onclick=async()=>{
+  const imgs=assets.slice(start,start+5).map(src=>{const img=new Image();img.src=src;return img})
+  try{await Promise.all(imgs.map(im=>im.decode()))}catch{alert('시험지를 불러오지 못했어요. 연결을 확인해 주세요.');return}
+  if(!cfgBox.open)return
+  paperSet.replaceChildren(...imgs)
+  document.body.classList.add('printSet')
+  window.print()
+ }
+ printTools.append(btn)
+}
+</script>
+</html>
