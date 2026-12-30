@@ -459,67 +459,109 @@ section.covered>:not(header){visibility:hidden}
 @media(max-width:560px){#cfg .pad{padding:12px}#cfg .pair{width:100%;justify-content:space-around}#cfg button{padding:10px}section header button{font-size:12px;padding:10px 5px}#watch{min-width:85px}}
 </style>
 <dialog id="cfg" aria-labelledby="cfgTitle"><form>
-<div class="pad"><h2 id="cfgTitle">타이머 설정</h2><p>분 : 초 단위로 입력해 주세요. 제한 시간 00:00은 무제한, 추가 시간 00:00은 사용 안 함이에요.</p></div>
-<div class="pad scroll"><label>시작 방식　<select id="startMode"><option value="auto">문제가 열리면 자동 시작</option><option value="manual">직접 시작 · 인쇄 시험지용</option></select></label>
-<div id="cfgRows"></div><p>직접 설정한 항목이 우선 적용돼요. 설정은 이 기기에만 저장돼요.</p></div>
+<div class="pad"><h2 id="cfgTitle">타이머 설정</h2></div>
+<div class="pad scroll"><div id="cfgRows"></div></div>
 <div class="pad actions"><button type="button" id="clearTimes">초기화</button><button type="button" onclick="cfgBox.close()">취소</button><button>저장</button></div>
 </form></dialog>
 <dialog id="gate" aria-labelledby="gateTitle"><strong></strong><h2 id="gateTitle"></h2><p></p><div class="actions"></div></dialog>
 <script>
-const cfgBox=document.querySelector('#cfg'),gateBox=document.querySelector('#gate'),watchBtn=document.querySelector('#watch'),modeBox=document.querySelector('#startMode')
+const cfgBox=document.querySelector('#cfg'),gateBox=document.querySelector('#gate'),watchBtn=document.querySelector('#watch')
 const clockKey='policy-time-v1',padTime=n=>String(n).padStart(2,'0'),fmtTime=n=>padTime(Math.floor(n/60))+':'+padTime(n%60)
 let limits={}
 try{limits=JSON.parse(localStorage.getItem(clockKey))||{}}catch{}
+function timeAt(d,i,j,k){
+ return d[i+'-'+j]?.[k]??d['t'+i]?.[k]??d.all?.[k]??0
+}
 function renderTimes(saved){
- modeBox.value=saved.mode||'auto'
- const rows=new Map()
- function row(key,title,parent){
-  let el=document.createElement('div')
-  el.className='line'+(parent?'':' global')
-  el.dataset.key=key
-  el.innerHTML='<strong>'+title+'</strong>'+(parent?'<select aria-label="'+title+' 적용 방식"><option value="same">'+(parent==='all'?'전체':'테마')+' 설정 따름</option><option value="own">직접 설정</option></select>':'')+'<div class="pair">'+['제한 시간','추가 시간'].map(name=>'<label>'+name+'<span>'+['분','초'].map(unit=>'<input aria-label="'+title+' '+name+' '+unit+'" inputmode="numeric" maxlength="2" pattern="[0-9]{1,2}" required>').join(' : ')+'</span></label>').join('')+'</div>'
-  let inputs=[...el.querySelectorAll('input')],select=el.querySelector('select')
-  function fill(values){inputs.forEach((x,i)=>x.value=padTime(values[i]))}
-  if(saved[key]){
-   if(select)select.value='own'
-   fill(saved[key].flatMap(n=>[Math.floor(n/60),n%60]))
-  }else fill([0,0,0,0])
-  const vals=()=>inputs.map(x=>Number(x.value)||0)
-  rows.set(key,{el,vals,update(){
-   let same=select?.value==='same'
-   if(same)fill(rows.get(parent).vals())
-   inputs.forEach(x=>x.disabled=same)
-  }})
-  if(select)select.onchange=sync
-  inputs.forEach((x,i)=>{
-   x.onfocus=()=>x.select()
-   x.oninput=()=>{x.value=x.value.replace(/\D/g,'');if(i%2&&+x.value>59)x.value='59';sync()}
-   x.onblur=()=>x.value=padTime(+x.value)
-  })
-  return el
- }
- function sync(){rows.forEach(r=>r.update())}
- const root=document.querySelector('#cfgRows'),detail=document.createElement('details')
- detail.innerHTML='<summary>세부 설정 · 테마 및 문제별</summary>'
- root.replaceChildren(row('all','전체 설정'),detail)
- themes.forEach(([name,start,n],i)=>{
-  let d=document.createElement('details')
-  d.innerHTML='<summary>'+name+' · '+n+'문제</summary>'
-  d.append(row('t'+i,'테마 전체','all'))
-  for(let j=0;j<n;j++)d.append(row(i+'-'+j,(j+1+(i===5?5:0))+'번','t'+i))
-  detail.append(d)
- })
- sync()
- cfgBox.querySelector('form').onsubmit=e=>{
-  e.preventDefault()
-  let next={mode:modeBox.value}
-  rows.forEach(({el,vals},key)=>{
-   if(!el.querySelector('input').disabled){
-    const [m,s,a,b]=vals();next[key]=[60*m+s,60*a+b]
+ const d=JSON.parse(JSON.stringify(saved)),root=document.querySelector('#cfgRows')
+ d.all??=[0,0];d.mode??='auto';d.starts??={}
+ function page(i=-1){
+  const global=i<0,key=global?'all':'t'+i
+  root.replaceChildren()
+  document.querySelector('#cfgTitle').textContent=global?'타이머 설정':themes[i][0]
+  root.parentElement.scrollTop=0
+  printTools.hidden=!global
+  function node(parent,tag,txt='',cls=''){
+   const e=document.createElement(tag);e.className=cls;e.textContent=txt;parent.append(e);return e
+  }
+  function btn(parent,text,action,cls=''){
+   const e=node(parent,'button',text,cls);e.type='button';e.onclick=action;return e
+  }
+  if(!global)btn(root,'‹ 전체 설정으로',()=>page(),'back')
+  const updates=[]
+  function field(parent,j,k,label){
+   const id=j<0?key:i+'-'+j,box=node(parent,'div','','timeRow')
+   node(box,'strong',label)
+   const read=()=>timeAt(d,i,j,k)
+   let reset
+   if(!global)reset=btn(box,'',()=>{if(d[id])d[id][k]=null;sync()},'undo')
+   const parts=['분','초'].map((unit,pos)=>{
+    const x=node(box,'input')
+    x.inputMode='numeric';x.maxLength=2;x.setAttribute('aria-label',label+' '+unit)
+    node(box,'span',unit)
+    x.onfocus=()=>x.select()
+    x.oninput=()=>{
+     x.value=x.value.replace(/\D/g,'')
+     if(pos&&+x.value>59)x.value='59'
+     d[id]??=[null,null];d[id][k]=60*Number(parts[0].value)+Number(parts[1].value);sync()
+    }
+    x.onblur=()=>x.value=padTime(+x.value)
+    return x
+   })
+   updates.push(()=>{
+    if(reset){
+     const inherited=d[id]?.[k]==null
+     reset.disabled=inherited
+     reset.textContent=inherited?(j<0?'전체 적용':'테마 적용'):'↶ 복원'
+     reset.title=j<0?'전체 설정 따르기':'테마 설정 따르기'
+    }
+    parts.forEach((x,p)=>{if(x!==document.activeElement)x.value=fmtTime(read()).split(':')[p]})
+   })
+  }
+  function group(parent,k){
+   const area=node(parent,'div','','timeArea')
+   field(area,-1,k,k?'추가 시간':'제한 시간')
+   node(area,'p',k?'제한 시간이 끝나면 한 번 연장할 수 있어요. 00:00은 연장 없이 종료돼요.':'00:00으로 두면 시간제한 없이 풀 수 있어요.')
+   if(!global){
+    const list=node(area,'details')
+    node(list,'summary','문제별 '+(k?'추가 시간':'제한 시간')+' 설정')
+    for(let j=0;j<themes[i][2];j++)field(list,j,k,(j+1+(i===5?5:0))+'번')
    }
+  }
+  group(root,0)
+  const extra=node(root,'details'),title=node(extra,'summary')
+  updates.push(()=>{
+   const n=timeAt(d,i,-1,1)
+   title.textContent='추가 시간 설정하기'+(n?'　＋'+fmtTime(n):'')
   })
-  limits=next
-  try{localStorage.setItem(clockKey,JSON.stringify(next))}catch{alert('이 기기에 저장할 수 없어 현재 창에서만 적용돼요.')}
+  group(extra,1)
+  const modes=node(root,'div','','timeRow')
+  node(modes,'strong','시작 방식')
+  for(const [v,label] of [...(global?[]:[['','전체 적용']]),['auto','자동 시작'],['manual','직접 시작']]){
+   const button=btn(modes,label,()=>{if(global)d.mode=v;else d.starts[i]=v;sync()})
+   updates.push(()=>button.setAttribute('aria-pressed',String((global?d.mode:d.starts[i]||'')===v)))
+  }
+  const tip=node(root,'p')
+  updates.push(()=>tip.textContent=(d.starts[i]||d.mode)==='auto'?'문제가 열리면 시간이 흐르기 시작해요.':'진행자가 시작을 누르면 시간이 흐르기 시작해요.')
+  if(global){
+   node(root,'h3','테마별 설정')
+   themes.forEach(([name,_,count],a)=>{
+    const link=btn(root,name,()=>page(a),'themeLink')
+    const status=node(link,'span')
+    updates.push(()=>{
+     const n=timeAt(d,a,-1,0),more=timeAt(d,a,-1,1)
+     const custom=Array.from({length:count},(_,j)=>d[a+'-'+j]?.some(x=>x!=null)).filter(Boolean).length
+     status.textContent=(custom?'개별 '+custom+'개 · ':'')+(d['t'+a]?.[0]==null?'전체 적용':n?fmtTime(n):'무제한')+(more&&n?' +'+fmtTime(more):'')+'　›'
+    })
+   })
+  }
+  function sync(){updates.forEach(f=>f())}
+  sync()
+ }
+ page()
+ cfgBox.querySelector('form').onsubmit=e=>{
+  e.preventDefault();limits=d
+  try{localStorage.setItem(clockKey,JSON.stringify(d))}catch{alert('현재 창에서만 적용돼요.')}
   cfgBox.close()
  }
 }
@@ -578,14 +620,14 @@ function stopForAnswer(){
 }
 async function prepareClock(){
  resetClock()
- const [n,more]=limits[t+'-'+q]||limits['t'+t]||limits.all||[0,0]
+ const [n,more]=[0,1].map(k=>timeAt(limits,t,q,k))
  if(!n)return
  const current=run={total:n*1000,left:n*1000,more,state:'loading'}
  stage.classList.add('covered')
  try{await Promise.all([...stage.querySelectorAll('figure img')].map(im=>im.decode()))}
  catch{if(current===run){run.state='end';curtain('문제를 불러오지 못했어요.','연결을 확인해 주세요.',[...exits,['다시 시도',()=>show(t,q)]])}return}
  if(current!==run)return
- if(limits.mode==='manual'){
+ if((limits.starts?.[t]||limits.mode)==='manual'){
   run.state='ready';curtain('준비되면 시작해 주세요.','시험지를 나눠 준 뒤 시작을 눌러 주세요.',[...exits,['시작',startClock]])
  }else startClock()
 }
@@ -625,4 +667,22 @@ for(const start of [0,5]){
  printTools.append(btn)
 }
 </script>
-</html>
+<style>
+#cfg .prints[hidden]{display:none}
+#cfgRows .timeArea{background:var(--tint);border-radius:16px;padding:9px 16px}
+#cfgRows .timeRow{display:flex;align-items:center;gap:6px;padding:7px 0;flex-wrap:wrap}
+#cfgRows strong{margin-right:auto}
+#cfgRows input{font-size:20px;width:48px;font-weight:700;color:var(--ink)}
+#cfgRows span{font-size:14px}
+#cfgRows button{font-size:14px;padding:10px;background:transparent;color:var(--ink)}
+#cfg #cfgRows button[aria-pressed=false]{background:var(--tint);color:var(--ink)}
+#cfg #cfgRows button[aria-pressed=true]{background:var(--ink);color:white}
+#cfgRows .themeLink{width:100%;display:flex;justify-content:space-between;border-top:1px solid #8898ac33;border-radius:0;padding:13px 4px;font-size:16px}
+#cfgRows .themeLink:hover{background:var(--tint)}
+#cfgRows .themeLink span{font-weight:500}
+#cfgRows button:disabled{color:#596779;cursor:default}
+#cfgRows .back{padding:0 0 14px}
+#cfgRows>details{border:0;border-bottom:1px solid #8898ac44;margin-bottom:8px;padding-bottom:4px}
+#cfgRows h3{margin:22px 0 8px;font-size:17px}
+@media(max-width:480px){#cfgRows .timeArea{padding:6px}#cfgRows input{width:38px;font-size:17px}#cfgRows button{padding:8px 5px;font-size:12px}#cfgRows .timeRow{gap:3px}#cfgRows strong{font-size:14px}}
+</style></html>
