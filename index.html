@@ -26,7 +26,7 @@
 #score.blank #detail{display:none}
 
 #landing:not([hidden]){min-height:100dvh;display:grid;place-items:center;padding:7vw}
-#landing .intro{width:min(760px,100%);text-align:center}
+html{scrollbar-gutter:stable both-edges} #landing #enter:active{scale:1} #landing .intro{width:min(760px,100%);text-align:center}
 .intro .eyebrow{font-size:clamp(14px,2vw,22px);letter-spacing:.22em;color:#a9f1e6;font-weight:700}
 .intro h1{font-size:clamp(44px,9vw,110px);line-height:1.12;margin:.45em 0 .25em;word-break:keep-all;letter-spacing:-.065em}
 .intro p{color:#c9d6e7;font-size:clamp(17px,2.2vw,25px);margin:0 0 2.4em;word-break:keep-all}
@@ -352,9 +352,9 @@ main .menuIcon{width:1.7em;height:1.45em;vertical-align:-.3em;margin-right:.28em
 @keyframes jump{0%{transform:translate(-28px,12px) rotate(-24deg)}50%{transform:translateY(-14px) rotate(12deg)}}
 @keyframes bounce{0%{transform:translateY(-35px)}46%{transform:scale(1.14,.8)}72%{transform:translateY(-9px) scale(.95,1.06)}}
 @media(prefers-reduced-motion:no-preference){
-#landing:not([hidden]),main:not([hidden]),dialog[open]{animation:arrive .18s ease-out}
+dialog[open]{animation:arrive .18s ease-out}
 @keyframes questionFade{from{opacity:.25}}
-section:not([hidden]){animation:questionFade .18s ease-out}
+main:not([hidden]),section:not([hidden]){animation:questionFade .18s ease-out}
 button:active:not(:disabled){scale:.97}
 #score[open] #mark:not(:empty){animation:pop .36s ease-out}
 #score[open] #mark.wrong{animation:shake .35s ease}
@@ -443,8 +443,8 @@ function celebrate(){
 #cfg .actions,#gate .actions{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
 #cfg .actions{border-top:1px solid #8898ac44}
 #cfg button,#gate button{font:700 15px system-ui;border:none;background:var(--tint);color:var(--ink);padding:12px 16px;border-radius:12px}
-#cfg button:last-child,#gate button:last-child{color:white;background:var(--ink)}
-#cfg button:first-child{margin-right:auto}
+#cfg .actions>button:last-child,#gate button:last-child{color:white;background:var(--ink)}
+#cfg .actions>button:first-child{margin-right:auto}
 #cfg select:disabled,#cfg input:disabled{opacity:.62}
 #gate{width:min(430px,92vw);text-align:center;padding:32px 16px}
 #gate::backdrop{background:#0d1e38}
@@ -512,8 +512,10 @@ function renderTimes(saved){
     if(reset){
      const inherited=d[id]?.[k]==null
      reset.disabled=inherited
-     reset.textContent=inherited?(j<0?'전체 적용':'테마 적용'):'↶ 복원'
-     reset.title=j<0?'전체 설정 따르기':'테마 설정 따르기'
+     const inheritedTime=j<0?d.all[k]:timeAt(d,i,-1,k)
+     const description=(j<0?'전체':'테마')+' 설정 반영('+(inheritedTime?fmtTime(inheritedTime):k?'없음':'무제한')+')'
+     reset.textContent=inherited?description:'↶ 복원'
+     reset.title=description
     }
     parts.forEach((x,p)=>{if(x!==document.activeElement)x.value=fmtTime(read()).split(':')[p]})
    })
@@ -537,7 +539,7 @@ function renderTimes(saved){
   group(extra,1)
   const modes=node(root,'div','','timeRow')
   node(modes,'strong','시작 방식')
-  for(const [v,label] of [...(global?[]:[['','전체 적용']]),['auto','자동 시작'],['manual','직접 시작']]){
+  for(const [v,label] of [...(global?[]:[['','전체 설정 반영('+(d.mode==='manual'?'수동 시작':'자동 시작')+')']]),['auto','자동 시작'],['manual','수동 시작']]){
    const button=btn(modes,label,()=>{if(global)d.mode=v;else d.starts[i]=v;sync()})
    updates.push(()=>button.setAttribute('aria-pressed',String((global?d.mode:d.starts[i]||'')===v)))
   }
@@ -551,7 +553,7 @@ function renderTimes(saved){
     updates.push(()=>{
      const n=timeAt(d,a,-1,0),more=timeAt(d,a,-1,1)
      const custom=Array.from({length:count},(_,j)=>d[a+'-'+j]?.some(x=>x!=null)).filter(Boolean).length
-     status.textContent=(custom?'개별 '+custom+'개 · ':'')+(d['t'+a]?.[0]==null?'전체 적용':n?fmtTime(n):'무제한')+(more&&n?' +'+fmtTime(more):'')+'　›'
+     status.textContent=(custom?'개별 '+custom+'개 · ':'')+(d['t'+a]?.[0]==null?'전체 설정 반영('+(n?fmtTime(n):'무제한')+')':n?fmtTime(n):'무제한')+(more&&n?' +'+fmtTime(more):'')+'　›'
     })
    })
   }
@@ -677,7 +679,7 @@ for(const start of [0,5]){
 #cfgRows button{font-size:14px;padding:10px;background:transparent;color:var(--ink)}
 #cfg #cfgRows button[aria-pressed=false]{background:var(--tint);color:var(--ink)}
 #cfg #cfgRows button[aria-pressed=true]{background:var(--ink);color:white}
-#cfgRows .themeLink{width:100%;display:flex;justify-content:space-between;border-top:1px solid #8898ac33;border-radius:0;padding:13px 4px;font-size:16px}
+#cfgRows .themeLink{width:100%;display:flex;justify-content:space-between;border-top:1px solid #8898ac33;border-radius:0;padding:9px 4px;font-size:16px}
 #cfgRows .themeLink:hover{background:var(--tint)}
 #cfgRows .themeLink span{font-weight:500}
 #cfgRows button:disabled{color:#596779;cursor:default}
@@ -685,4 +687,22 @@ for(const start of [0,5]){
 #cfgRows>details{border:0;border-bottom:1px solid #8898ac44;margin-bottom:8px;padding-bottom:4px}
 #cfgRows h3{margin:22px 0 8px;font-size:17px}
 @media(max-width:480px){#cfgRows .timeArea{padding:6px}#cfgRows input{width:38px;font-size:17px}#cfgRows button{padding:8px 5px;font-size:12px}#cfgRows .timeRow{gap:3px}#cfgRows strong{font-size:14px}}
+#cfg .pad{padding:12px 20px}
+#cfgRows h3{margin:14px 0 6px}
+#cfgRows .timeArea{padding:6px 14px}
+#cfgRows .timeRow{padding:5px 0}
+#cfgRows summary{padding:11px 0}
+#cfgRows .themeLink{align-items:center;gap:8px}
+#cfgRows .themeLink span{text-align:right}
+#cfg .prints button{background:var(--tint);color:var(--ink)}
+#cfg .prints button:hover{outline:1px solid var(--ink)}
+@media(max-width:600px){
+ #cfg .pad{padding:10px}
+ #cfgRows .timeRow strong{width:100%}
+ #cfgRows .timeRow{justify-content:flex-end}
+ #cfgRows .timeRow .undo{margin-right:auto;font-size:11px}
+ #cfgRows .themeLink span{font-size:12px}
+ #cfgRows .themeLink{font-size:14px}
+ #cfgRows .timeArea{padding:6px}
+}
 </style></html>
